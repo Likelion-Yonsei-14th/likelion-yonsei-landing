@@ -35,8 +35,11 @@
     const big = esc(String(s.big).replace("__LIVE_TOTAL__", live));
     const max = s.parts ? Math.max(...s.parts.map((p) => p[1])) : 1;
     // parts: [이름, 전체, 운영진] — 운영진 수가 있으면 막대를 운영진(진하게)·아기사자(옅게)로 나눔
-    const parts = s.parts ? `<div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
-      <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
+    // merge: 파트별 막대가 아기사자 칸까지 꽉 차오르며 하나로 합쳐지고, 아래 이름이 '멋쟁이사자'로 바뀜
+    const pm = s.merge ? " pm" : "", total = s.parts ? s.parts.reduce((a, p) => a + p[1], 0) : 0;
+    const parts = s.parts ? `<div class="pwrap${pm}"><div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
+      <div class="parts plabels" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
+      ${s.merge ? `<div class="pone" aria-hidden="true"><b>${total}</b><span>멋쟁이사자</span></div>` : ""}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     // miles: [[숫자, 이름, 설명]] — 이정표. 숫자만큼 칸이 차례로 켜짐
     let mi = 0;
@@ -164,7 +167,7 @@
     st.className = "story on t-ink";
     st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
-      ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load">사진 불러오는 중…</div>` : App.storyHTML(x.meta, img)}</div>`;
+      ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load" role="status" aria-label="사진 불러오는 중"><div class="spin"></div></div>` : App.storyHTML(x.meta, img)}</div>`;
     loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick();
   }
   // 다음 장 사진을 미리 받아 두어 넘길 때 깜빡이지 않게

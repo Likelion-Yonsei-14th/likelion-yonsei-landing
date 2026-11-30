@@ -52,7 +52,7 @@
   const who = (m) => (m.from ? "from. " + esc(m.from) : "익명의 사자");
 
   App.views.inbox = () => {
-    if (!data) return `<p class="lead">롤링페이퍼를 확인하는 중이에요…</p>`;
+    if (!data) return App.skel.inbox();
     const n = Number(data.count) || 0;
     const peek = DEMO ? `<button class="toggle" id="peek">미리보기: ${data.locked ? "공개된 뒤 화면 보기" : "공개 전 화면으로"}</button>` : "";
     if (data.locked) {
@@ -152,7 +152,7 @@
   App.after.inbox = async () => {
     clearInterval(tick);
     if (!data) {
-      try { data = await post("inbox", { code: S.code }); }
+      try { await App.prefetchInbox(); }
       catch (err) { $("#view").innerHTML = `<p class="lead">${esc(err.message || "불러오지 못했어요.")}</p>`; return; }
       $("#view").innerHTML = App.views.inbox();
     }
@@ -167,5 +167,11 @@
     if (e.target.id !== "peek" || !DEMO) return;
     Demo.db.revealed = !Demo.db.revealed; seen = false; data = null; App.render();
   });
-  App.resetInbox = () => { data = null; };
+  let inflight = null;
+  App.prefetchInbox = () => { // 로그인 직후 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
+    if (data) return Promise.resolve(data);
+    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => (data = j)).finally(() => { inflight = null; });
+    return inflight || Promise.reject(new Error("코드를 다시 입력해 주세요."));
+  };
+  App.resetInbox = () => { data = null; inflight = null; };
 })();
