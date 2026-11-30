@@ -1,0 +1,101 @@
+// 쓰기: 필수 7명 카드 + '+'로 추가한 사람 + 편지지 에디터
+(() => {
+  const { S, $, esc, part, PARTS, PAPERS, STICKERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
+  const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.6, -0.8];
+  let draft = null;
+
+  const ring = (n, t) => {
+    const r = 26, c = 2 * Math.PI * r, f = c * Math.min(n, t) / t;
+    return `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#2e2b28" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#ff7710" stroke-width="7" stroke-linecap="round" stroke-dasharray="${f} ${c}" transform="rotate(-90 32 32)"/></svg>`;
+  };
+  // 임시저장: 받는 사람별로 기기에 저장해 두고, 보내면 지움
+  const dkey = (to) => `draft:${S.code}:${to}`;
+  const saveDraft = (to) => { if (draft && draft.body.trim()) store.set(dkey(to), draft); else store.del(dkey(to)); };
+  const card = (n, i, sub, tag, removable) =>
+    `<button class="card ${PARTS[part(n)] || "p-cream"} ${S.sent[n] ? "done" : ""}" data-to="${esc(n)}" style="--r:${TILT[i % 7]}deg">
+      <span><span class="nm">${esc(n)}</span><br><span class="pt">${esc(sub)}</span></span>
+      <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
+
+  App.views.write = () => {
+    const done = S.assigned.filter((n) => S.sent[n]).length;
+    const exDone = S.extra.filter((n) => S.sent[n]).length;
+    return `<div class="head"><div><h2>${esc(S.me)}님의 롤링페이퍼</h2>
+        <p class="lead" style="margin:0">필수 ${REQUIRED}명은 함께한 팀원, 같은 파트, 올해 덜 친했던 사자를 섞어 골랐어요. 더 쓰고 싶은 사람은 + 로 추가하세요.</p></div>
+      <div class="prog">${ring(done, REQUIRED)}<div><b>${done}/${REQUIRED}</b><span>${done >= REQUIRED ? "필수 완료! 🎉" : `필수 ${REQUIRED - done}명 남았어요`}</span></div></div></div>
+      <p class="sec">필수 ${REQUIRED}명</p>
+      <div class="grid">${S.assigned.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>
+      <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
+      <div class="grid">${S.extra.map((n, i) => card(n, i + 3, `${part(n)} · 내가 추가`, "쓰기", !S.sent[n])).join("")}
+        <button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button></div>
+      <p class="sec" style="margin-top:40px"><button class="toggle" id="logout">다른 코드로 들어가기</button></p>`;
+  };
+
+  function picker() {
+    const pool = () => S.members.filter((m) => m.name !== S.me && !S.assigned.includes(m.name) && !S.extra.includes(m.name));
+    openSheet(`<h3>누구에게 더 쓸까요?</h3><p class="hint">필수 ${REQUIRED}명 말고도 고마운 사람이 있다면 추가해 주세요.</p>
+      <input class="srch" id="q" placeholder="이름 검색" aria-label="이름 검색"><div class="plist" id="pl"></div>
+      <div class="foot"><button class="b2" data-close>닫기</button></div>`);
+    const draw = () => {
+      const q = $("#q").value.trim();
+      $("#pl").innerHTML = pool().filter((m) => !q || m.name.includes(q)).map((m) =>
+        `<button class="pi" data-add="${esc(m.name)}"><span class="dot ${PARTS[m.part]}"></span><b>${esc(m.name)}</b><span>${esc(m.part)}</span><i>+ 추가</i></button>`).join("")
+        || `<p class="hint">${pool().length ? "검색 결과가 없어요." : "모든 부원을 이미 추가했어요!"}</p>`;
+    };
+    draw(); $("#q").oninput = draw;
+  }
+
+  function editor(to) {
+    const cur = S.sent[to] || { body: "", paper: "cream", sticker: "🦁", anonymous: false };
+    const saved = store.get(dkey(to));
+    const restored = saved && saved.body && saved.body !== cur.body;
+    draft = restored ? { ...cur, ...saved } : { ...cur };
+    openSheet(`<h3>To. ${esc(to)}</h3>
+      <p class="hint">${esc(part(to))} · 종무식 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
+      ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
+      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea>
+        <span class="st" id="pst">${esc(draft.sticker)}</span><div class="count" id="cnt">${draft.body.length}/600</div></div>
+      <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
+      <div class="row"><span class="lb">스티커</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}</div>
+      <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
+      <div class="err" id="werr"></div>
+      <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
+      <p class="hint" style="margin:10px 0 0;text-align:right;font-size:12px">쓰는 중인 글은 이 기기에 자동 저장돼요.</p>`, { guard: true });
+    App.onSheetClose = () => saveDraft(to);
+    let t;
+    $("#tx").oninput = (e) => { draft.body = e.target.value; $("#cnt").textContent = `${draft.body.length}/600`; clearTimeout(t); t = setTimeout(() => saveDraft(to), 400); };
+    $("#anon").onchange = (e) => (draft.anonymous = e.target.checked);
+    $("#save").onclick = async () => {
+      const body = draft.body.trim();
+      if (!body) { $("#tx").focus(); return; }
+      const b = $("#save"); b.disabled = true; b.textContent = "보내는 중…";
+      try {
+        await post("write", { code: S.code, to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous });
+        const isNew = !S.sent[to];
+        S.sent[to] = { to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous };
+        if (isNew && S.stats) S.stats.total++;
+        store.del(dkey(to)); App.onSheetClose = null;
+        closeSheet(); App.render(); toast(`${to}님에게 보냈어요 ✉`);
+      } catch (err) { $("#werr").textContent = err.message || "보내지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; b.textContent = "다시 보내기"; }
+    };
+    const d = $("#del");
+    if (d) d.onclick = async () => {
+      d.disabled = true;
+      try { await post("delete", { code: S.code, to }); delete S.sent[to]; if (S.stats) S.stats.total--; store.del(dkey(to)); App.onSheetClose = null; closeSheet(); App.render(); toast("지웠어요"); }
+      catch (err) { $("#werr").textContent = err.message; d.disabled = false; }
+    };
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#addp")) return picker();
+    const ad = e.target.closest("[data-add]");
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { e.stopPropagation(); S.extra = S.extra.filter((x) => x !== rm.dataset.rm); store.set("extra", S.extra); App.render(); toast("목록에서 뺐어요"); return; }
+    if (ad) { const n = ad.dataset.add; if (!S.extra.includes(n)) S.extra.push(n); store.set("extra", S.extra); App.render(); return editor(n); }
+    const t = e.target.closest("[data-to]");
+    if (t) return editor(t.dataset.to);
+    const p = e.target.closest("[data-paper]");
+    if (p && draft) { draft.paper = p.dataset.paper; $("#pp").className = `paper p-${draft.paper}`; document.querySelectorAll("[data-paper]").forEach((x) => x.classList.toggle("on", x === p)); return; }
+    const k = e.target.closest("[data-stk]");
+    if (k && draft) { draft.sticker = k.dataset.stk; $("#pst").textContent = draft.sticker; document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x === k)); }
+  });
+})();

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base href="/rolling/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>14기 롤링페이퍼 · LIKELION YONSEI</title>
+<meta name="description" content="멋쟁이사자처럼 연세대 14기, 1년 동안 하지 못한 말을 남겨 주세요. 종무식 날 한꺼번에 열려요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="14기, 정말 수고했어요 🦁">
+<meta property="og:description" content="한 사람이 7명에게. 종무식 날 열리는 14기 롤링페이퍼">
+<meta property="og:url" content="https://www.likelion-yonsei.com/rolling">
+<meta property="og:image" content="https://www.likelion-yonsei.com/rolling/og.png">
+<meta property="og:image:width" content="800"><meta property="og:image:height" content="400">
+<meta name="theme-color" content="#151413">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender + playful: a club's year-end goodbye
+   IDEA a real rolling-paper board: paper notes taped to a dark club wall, LIKELION orange as the marker
+   PICTURE the board of tilted notes on the home screen; your own wall in the inbox
+   COLOUR near-black wall, warm paper, LIKELION orange #FF7710 accent, pastel note papers
+   TYPE Pretendard (UI, heavy titles) + Nanum Pen Script (everything people write)
+   LAYOUT laptop: title+actions left, board right; phone: title, board, actions stacked */
+:root{color-scheme:dark;--wall:#151413;--wall2:#1e1c1a;--ink:#f4efe8;--dim:#a79f95;--or:#ff7710;--or2:#ffb27a;--line:#2e2b28}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+body.lock{overflow:hidden}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.pen{font-family:"Nanum Pen Script",cursive}
+.demo[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--wall);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.b2[disabled]{opacity:.5;cursor:wait}
+.demo{background:var(--or);color:#1a0d00;font-size:13px;text-align:center;padding:6px 12px;font-weight:600}
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+nav .logo{font-weight:800;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+nav .logo b{color:var(--or)}
+nav a{color:var(--dim);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px}
+nav a.on{color:var(--ink);background:var(--wall2)}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;font-weight:900}
+h1 em{font-style:normal;color:var(--or)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.lead{color:var(--dim);font-size:17px;max-width:34em;margin:0 0 26px}
+.home{display:grid;gap:36px;align-items:center}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 28px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:34px;letter-spacing:-.02em;font-weight:800;line-height:1}
+.stats span{color:var(--dim);font-size:13px;margin-top:6px}
+.acts{display:grid;gap:10px;max-width:420px}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);background:var(--wall2);border-radius:14px;padding:16px 18px;font-weight:700;text-align:left;transition:transform .15s,border-color .15s}
+.btn small{display:block;font-weight:500;color:var(--dim);font-size:13px;margin-top:2px}
+.btn:hover{border-color:var(--or);transform:translateY(-1px)}
+.btn.main{background:var(--or);color:#1a0d00;border-color:var(--or)}
+.btn.main small{color:#5a2c00}
+.btn .arr{font-size:20px}
+/* board */
+.board{position:relative;min-height:440px;border-radius:22px;background:radial-gradient(120% 90% at 30% 20%,#2a2622,#171514 70%);border:1px solid var(--line);overflow:hidden}
+.note{position:absolute;width:min(46%,230px);padding:18px 18px 14px;border-radius:4px;color:#2b2620;box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 24px -12px rgba(0,0,0,.6);font-family:"Nanum Pen Script",cursive;font-size:23px;line-height:1.18}
+.note::before{content:"";position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:rgba(255,255,255,.38);transform:rotate(-3deg)}
+.note .who{display:block;text-align:right;font-size:20px;margin-top:8px;opacity:.75;padding-right:30px}
+.note .st{position:absolute;right:10px;bottom:8px;font-size:22px;font-family:system-ui}
+.p-cream{background:#fbf3df}.p-pink{background:#ffd9df}.p-mint{background:#cdeedd}.p-sky{background:#d3e6fb}.p-lilac{background:#e3d9fb}.p-lemon{background:#fff1a6}
+.sample{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--dim)}
+/* write */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.prog{display:flex;align-items:center;gap:14px}
+.ring{width:64px;height:64px}
+.prog b{font-size:28px;font-weight:800}
+.prog span{color:var(--dim);font-size:14px;display:block}
+.sec{font-size:14px;color:var(--dim);margin:30px 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{position:relative;transform:rotate(var(--r,0deg));border:none;border-radius:6px;padding:16px 14px 14px;text-align:left;color:#2b2620;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s;box-shadow:0 10px 18px -12px rgba(0,0,0,.7)}
+.card:hover{transform:rotate(calc(var(--r,0deg) * -1)) translateY(-3px)}
+.card .rm{position:absolute;right:6px;top:4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:rgba(43,38,32,.55)}
+.card .rm:hover{background:rgba(0,0,0,.08);color:#2b2620}
+.card .nm{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.card .pt{font-size:13px;opacity:.7}
+.card .tag{font-size:12px;font-weight:700;align-self:flex-start;border-radius:999px;padding:3px 9px;background:rgba(0,0,0,.08)}
+.card.done .tag{background:#2b2620;color:#fbf3df}
+.card.done::after{content:"보냄";position:absolute;right:10px;top:10px;font-family:"Nanum Pen Script";font-size:24px;color:#d4502a;border:2px solid #d4502a;border-radius:6px;padding:0 6px;transform:rotate(12deg)}
+.card.add{background:transparent;border:2px dashed #4a453f;color:var(--dim);justify-content:center;align-items:center;text-align:center;gap:6px;box-shadow:none}
+.card.add:hover{border-color:var(--or);color:var(--ink);transform:none}
+.card.add .plus{font-size:34px;line-height:1;color:var(--or);font-weight:300}
+.card.add small{font-size:12px}
+.srch{width:100%;border:1px solid var(--line);background:var(--wall);border-radius:12px;padding:12px 14px;font-size:16px}
+.plist{display:grid;gap:6px;margin-top:12px;max-height:46vh;overflow:auto}
+.pi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--wall);border-radius:12px;padding:10px 14px;text-align:left}
+.pi:hover{border-color:var(--or)}
+.pi span:not(.dot){color:var(--dim);font-size:13px}
+.pi i{margin-left:auto;font-style:normal;color:var(--or);font-size:14px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.mini{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--wall2);border-radius:999px;padding:8px 14px;font-size:14px}
+.chip:hover{border-color:var(--or)}
+.chip.done{border-color:var(--or);color:var(--or2)}
+/* editor sheet */
+.veil{position:fixed;inset:0;height:100dvh;background:rgba(8,7,6,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.veil.on{display:flex}
+.sheet{background:var(--wall2);border:1px solid var(--line);border-radius:20px;width:min(560px,100%);max-height:100%;overflow:auto;padding:22px}
+.sheet h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.sheet .hint{color:var(--dim);font-size:14px;margin:0 0 16px}
+.paper{border-radius:6px;padding:18px;position:relative}
+.paper textarea{width:100%;min-height:190px;border:none;background:transparent;resize:vertical;font-family:"Nanum Pen Script",cursive;font-size:28px;line-height:1.2;color:#2b2620;outline:none}
+.paper textarea::placeholder{color:rgba(43,38,32,.45)}
+.paper .st{position:absolute;right:14px;bottom:10px;font-size:26px}
+.count{text-align:right;font-size:12px;color:rgba(43,38,32,.55);margin-top:4px;padding-right:44px}
+.hint.saved{color:var(--or2);margin-top:-8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row .lb{font-size:13px;color:var(--dim);width:48px}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent}
+.sw.on{border-color:var(--ink)}
+.stk{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--wall);font-size:20px}
+.stk.on{border-color:var(--or);background:#2b1a0e}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--or)}
+.foot{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.b2{border-radius:12px;padding:12px 18px;font-weight:700;border:1px solid var(--line);background:transparent}
+.b2.pri{background:var(--or);color:#1a0d00;border-color:var(--or)}
+.b2.del{color:#ff8a7a;margin-right:auto}
+/* login */
+.code{display:flex;gap:10px;margin-top:6px}
+.code input{flex:1;font-size:22px;letter-spacing:.3em;text-transform:uppercase;text-align:center;border:1px solid var(--line);background:var(--wall);border-radius:12px;padding:12px}
+.err{color:#ff8a7a;font-size:14px;min-height:20px;margin-top:8px}
+/* inbox */
+.lock{display:grid;gap:28px;align-items:center}
+@media(min-width:860px){.lock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.env{position:relative;aspect-ratio:1.45;max-width:520px;width:100%;margin:0 auto}
+.env svg{width:100%;height:100%}
+.dd{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.dd div{background:var(--wall2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:78px;text-align:center}
+.dd b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.dd span{font-size:12px;color:var(--dim)}
+.wall{columns:3 240px;column-gap:18px;margin-top:20px}
+.wall .note{position:relative;width:auto;display:inline-block;margin:14px 0 18px;break-inside:avoid}
+.toggle{font-size:13px;color:var(--dim);background:none;border:1px dashed var(--line);border-radius:999px;padding:6px 12px}
+/* recap story */
+.story{position:fixed;inset:0;z-index:30;display:none;user-select:none}
+.story.on{display:block}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:max(8vw,24px);transition:background .35s}
+.t-ink{background:#151413;color:#f4efe8}.t-orange{background:#ff7710;color:#1a0d00}.t-cream{background:#fbf3df;color:#2b2620}.t-pink{background:#ffd0d8;color:#3a1520}.t-mint{background:#c4ebd6;color:#0f3122}
+.slide .k{font-size:clamp(15px,2vw,20px);font-weight:700;opacity:.75;margin-bottom:14px}
+.slide .bg{font-size:clamp(44px,9vw,110px);line-height:1;letter-spacing:-.04em;font-weight:900;white-space:pre-line;margin:0}
+.slide .sb{font-size:clamp(16px,2.2vw,22px);margin-top:22px;max-width:30em;white-space:pre-line;opacity:.85}
+.bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:5px;z-index:2}
+.bars i{flex:1;height:4px;border-radius:4px;background:rgba(127,127,127,.35);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:currentColor}
+.x{position:absolute;top:28px;right:16px;z-index:3;background:none;border:none;font-size:28px;color:inherit;opacity:.7}
+.parts{display:flex;gap:6px;margin-top:28px;height:120px;align-items:flex-end;max-width:520px}
+.parts div{flex:1;background:#1a0d00;border-radius:8px 8px 0 0;color:#ff7710;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:800;font-size:22px}
+.parts span{display:block;text-align:center;font-size:13px;font-weight:600;margin-top:6px}
+.leo{position:absolute;right:max(6vw,16px);bottom:max(6vw,24px);width:clamp(90px,16vw,190px);opacity:.9}
+@media(max-width:600px){.board{min-height:400px}.note{font-size:17px;width:45%;padding:14px 12px 10px}.note .who{font-size:16px}.wall{columns:1}
+  .sample{bottom:8px;right:12px;left:auto}
+  nav{flex-wrap:nowrap;gap:2px;margin-bottom:20px}nav .logo span{display:none}nav a{padding:7px 9px;font-size:13px;white-space:nowrap}
+  .veil{align-items:flex-end;padding:0}.sheet{border-radius:20px 20px 0 0;max-height:92dvh;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .slide .bg{font-size:clamp(44px,13vw,72px)}}
+@media(min-width:900px){.story .slide{inset:auto;top:50%;left:50%;width:min(440px,calc(100vh*9/16));aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:22px;padding:44px 36px}
+  .story.on{background:rgba(8,7,6,.88)}.story .bars{left:50%;right:auto;width:min(408px,calc(100vh*9/16 - 32px));transform:translateX(-50%);top:calc(50% - min(440px*16/9,100vh)/2 + 14px)}
+  .story .x{top:20px;right:24px;color:#f4efe8}.slide .bg{font-size:clamp(40px,5vw,64px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>미리보기 모드 · config.js에 API 주소가 비어 있어 예시 데이터로 보여 줍니다. 아무 코드나 넣으면 ‘우태호’로 들어가요.</div>
+<div class="wrap">
+  <nav>
+    <span class="logo">🦁 <span>LIKELION YONSEI <b>14th</b></span></span>
+    <a href="#home" data-v="home">홈</a><a href="#write" data-v="write">쓰기</a><a href="#inbox" data-v="inbox">내 롤링페이퍼</a><a href="#recap" data-v="recap">리캡</a>
+  </nav>
+  <main id="view"></main>
+</div>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
+<div class="story" id="story"></div>
+
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/home.js"></script>
+<script src="js/write.js"></script>
+<script src="js/inbox.js"></script>
+<script src="js/recap.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
