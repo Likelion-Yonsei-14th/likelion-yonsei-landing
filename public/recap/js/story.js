@@ -22,8 +22,8 @@
   App.views.mine = () => {
     if (!ed) return `<p class="lead">불러오는 중이에요…</p>`;
     const m = ed.meta;
-    return `<div class="head"><div><h2>나의 한 장</h2>
-        <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 종무식 날 리캡 뒤에 부원들의 한 장이 이어서 나와요.</p></div></div>
+    return `<div class="head"><div><h2>리캡 만들기</h2>
+        <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 종무식 날 14기 리캡에 부원들의 한 장이 이어서 나와요.</p></div></div>
       <section class="mine">
         <div class="sc-wrap"><div class="sc edit t-${m.tone}" id="sc">
           ${ed.img ? `<img class="sc-img" id="scimg" src="${ed.img.src}" alt="" draggable="false">` : `<label class="sc-empty" for="pick"><b>＋</b>사진 고르기</label>`}
@@ -149,7 +149,7 @@
     } catch (err) { toast(err.message || "저장하지 못했어요."); b.disabled = false; b.textContent = "저장하기"; }
   }
   async function remove() {
-    if (!confirm("나의 한 장을 지울까요?")) return;
+    if (!confirm("내가 만든 리캡을 지울까요?")) return;
     try { await post("delstory", { code: S.code }); ed = blank(); toast("지웠어요."); rerender(); }
     catch (err) { toast(err.message || "지우지 못했어요."); }
   }
