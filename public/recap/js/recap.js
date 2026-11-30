@@ -47,7 +47,7 @@
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
     preload(); tick();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
-    const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw, S.stats && S.stats.total);
+    const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
   }
   const bars = () => `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>`;
   // 폭죽: 슬라이드에 "confetti": true 가 있으면 뜨는 순간 양쪽 아래에서 터짐 (모션 줄이기 설정이면 생략)
@@ -86,14 +86,14 @@
 
   App.confetti = confetti;
 
-  // 봉투들이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐 (지금까지 쓴 롤링페이퍼 수만큼, 30~150통)
-  function swarm(host, count) {
+  // 봉투 150통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
+  function swarm(host) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     cancelAnimationFrame(fx);
     const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
     const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
-    const N = Math.max(30, Math.min(150, Number(count) || 100));
+    const N = 150;
     const env = Array.from({ length: N }, () => {
       const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
       return { x: Math.random() * W, y: -60 - Math.random() * H * 0.7, w: 20 + z * 44, vy: (0.008 + z * 0.012 + Math.random() * 0.004) * H,

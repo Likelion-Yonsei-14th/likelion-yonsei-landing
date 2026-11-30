@@ -68,19 +68,19 @@
    "confetti": true
   },
   {
-   "tone": "ink",
+   "tone": "cream",
    "kicker": "지금 이 순간까지",
    "big": "__LIVE_TOTAL__개의 🧡",
    "sub": "서로에게 쓴 롤링페이퍼가 쌓이고 있어요.\n우리의 마지막 날 현장에서 열립니다.",
-   "live": true,
-   "swarm": true
+   "live": true
   },
   {
    "tone": "ink",
    "kicker": "Closing Ceremony",
    "big": "LAST\nGROWL 🦁",
    "sub": "17명의 멋쟁이사자들,\n이제 마지막이에요. 14기 안녕",
-   "cta": true
+   "cta": true,
+   "swarm": true
   }
  ]
 }
