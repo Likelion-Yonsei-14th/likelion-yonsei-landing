@@ -23,7 +23,7 @@
       `<div class="note ${p}" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${esc(t)}<span class="who">${esc(w)}</span><span class="st">${s}</span></div>`).join("");
     return `<section class="home"><div>
       <h1>14기,<br>정말 <em>수고했어요</em></h1>
-      <p class="lead">한 사람이 ${REQUIRED}명에게, 1년 동안 하지 못한 말을 남겨 주세요. 더 쓰고 싶은 사람은 얼마든지 추가할 수 있어요. 롤링페이퍼는 종무식 날 한꺼번에 열립니다.</p>
+      <p class="lead">한 사람이 ${REQUIRED}명에게, 1년 동안 하지 못한 말을 남겨 주세요. 더 쓰고 싶은 사람은 얼마든지 추가할 수 있어요. 롤링페이퍼는 종무식 날 현장에서 열립니다.</p>
       <div class="stats">
         <div><b>${st.total ?? "–"}</b><span>지금까지 쓴 롤링페이퍼</span></div>
         <div><b>${st.writers ?? "–"}<small style="font-size:18px;color:var(--dim)">/${st.members ?? 29}</small></b><span>참여한 사자</span></div>
@@ -31,7 +31,7 @@
       </div>
       <div class="acts">
         <button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">→</span></button>
-        <button class="btn" data-go="inbox"><span>내 롤링페이퍼<small>${S.stats?.revealed ? "지금 열려 있어요" : "종무식 날 열려요"}</small></span><span class="arr">✉</span></button>
+        <button class="btn" data-go="inbox"><span>내 롤링페이퍼<small>${S.stats?.revealed ? "지금 열려 있어요" : "종무식 날 현장에서 열립니다"}</small></span><span class="arr">✉</span></button>
         <button class="btn" data-go="recap"><span>14기 리캡 보기<small>1년을 ${S.recap.length || 9}장으로</small></span><span class="arr">▶</span></button>
       </div></div>
       <div class="board" aria-label="롤링페이퍼 보드 예시">${notes}<span class="sample">예시 문구</span></div></section>`;
