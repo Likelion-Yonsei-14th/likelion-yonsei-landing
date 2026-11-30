@@ -30,32 +30,54 @@
 
   function draw() {
     const st = $("#story"), s = list[i];
-    clearTimeout(timer);
+    clearTimeout(timer); paused = false;
     const live = S.stats ? S.stats.total : "–";
     const big = esc(String(s.big).replace("__LIVE_TOTAL__", live));
     const max = s.parts ? Math.max(...s.parts.map((p) => p[1])) : 1;
-    const parts = s.parts ? `<div class="parts">${s.parts.map(([, v]) => `<div style="height:${(v / max) * 100}%">${v}</div>`).join("")}</div>
-      <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n]) => `<span style="flex:1">${esc(n)}</span>`).join("")}</div>` : "";
+    // parts: [이름, 전체, 운영진] — 운영진 수가 있으면 막대를 운영진(진하게)·아기사자(옅게)로 나눔
+    const parts = s.parts ? `<div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
+      <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
+      ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
-      <button class="x" aria-label="리캡 닫기">×</button>
+      <button class="pz" aria-label="일시정지">❚❚</button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
     preload(); tick();
   }
   const bars = () => `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>`;
-  function tick() {
+  // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
+  let paused = false, tStart = 0, tDur = DUR;
+  const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
+  function tick(d = DUR) {
     const bar = $("#story").querySelectorAll(".bars b")[i];
-    requestAnimationFrame(() => { bar.style.transition = `width ${DUR}ms linear`; bar.style.width = "100%"; });
-    if (i < list.length - 1) timer = setTimeout(next, DUR);
-    else timer = setTimeout(() => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }, DUR); // 마지막 장이 끝나면 홈으로
+    tStart = Date.now(); tDur = d;
+    requestAnimationFrame(() => { bar.style.transition = `width ${d}ms linear`; bar.style.width = "100%"; });
+    timer = setTimeout(i < list.length - 1 ? next : finish, d);
+    syncPause();
+  }
+  function setPaused(on) {
+    if (on === paused) return;
+    const bar = $("#story").querySelectorAll(".bars b")[i]; if (!bar) return;
+    paused = on;
+    if (on) {
+      clearTimeout(timer);
+      const w = bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width;
+      bar.style.transition = "none"; bar.style.width = `${w * 100}%`;
+      tDur = Math.max(300, tDur - (Date.now() - tStart));
+      syncPause();
+    } else tick(tDur);
+  }
+  function syncPause() {
+    const b = $("#story .pz"); if (!b) return;
+    b.textContent = paused ? "▶" : "❚❚"; b.setAttribute("aria-label", paused ? "다시 재생" : "일시정지");
   }
   function drawStory(st, x) {
     const img = imgs[x.name];
     st.className = "story on t-ink";
-    st.innerHTML = `${bars()}<button class="x" aria-label="리캡 닫기">×</button>
+    st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지">❚❚</button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
       ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load">사진 불러오는 중…</div>` : App.storyHTML(x.meta, img)}</div>`;
     loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick();
@@ -73,6 +95,7 @@
     build().then((l) => { const cur = list[i]; list = l; i = Math.max(0, list.indexOf(cur)); if ($("#story").classList.contains("on")) draw(); });
     st.onclick = (e) => {
       if (e.target.closest(".x")) return App.stopStory(true);
+      if (e.target.closest(".pz")) return setPaused(!paused);
       if (e.target.closest("[data-go]")) return;
       e.clientX < st.clientWidth * 0.3 ? prev() : next();
     };
@@ -85,6 +108,7 @@
     if (!$("#story").classList.contains("on")) return;
     if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
     if (e.key === "ArrowLeft") prev();
+    if (e.key === "p" || e.key === "P") setPaused(!paused);
     if (e.key === "Escape") App.stopStory(true);
   });
 })();
