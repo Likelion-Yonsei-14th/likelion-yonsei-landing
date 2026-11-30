@@ -1,0 +1,37 @@
+// 라우터와 부팅. 화면은 #home #write #inbox #recap
+(() => {
+  const { $, S } = App;
+  const NEED_LOGIN = ["write", "inbox"];
+
+  App.render = () => {
+    const v = location.hash.replace("#", "") || "home";
+    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
+    const view = App.views[v] ? v : "home";
+    if (view !== "recap" && App.stopStory) App.stopStory(); // 뒤로 가기 등으로 리캡을 벗어나면 오버레이 닫기
+    if (NEED_LOGIN.includes(view) && !S.me) { $("#view").innerHTML = App.views.home(); return App.askCode(view); }
+    if (view === "recap") { $("#view").innerHTML = App.views.home(); return App.startStory && App.startStory(); }
+    $("#view").innerHTML = App.views[view]();
+    App.after && App.after[view] && App.after[view]();
+  };
+
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) { App.stopStory && App.stopStory(); location.hash = g.dataset.go; return; }
+    if (e.target.closest("[data-close]")) { App.closeSheet(); return; }
+    // 바깥(어두운 영역) 탭: 쓰는 중인 편지는 실수로 닫히지 않게 무시
+    if (e.target.id === "veil") { if (!$("#sheet").dataset.guard) App.closeSheet(); return; }
+    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); location.hash = "home"; App.render(); }
+  });
+  window.addEventListener("hashchange", App.render);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("#veil").classList.contains("on")) App.closeSheet(); // 편지는 자동 임시저장돼서 닫아도 안전
+  });
+
+  (async () => {
+    $("#demo").hidden = !App.DEMO;
+    try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
+    if (S.code && !S.me) { try { await App.login(S.code); } catch { App.logout(); } }
+    App.render();
+    App.getStats().then((st) => { S.stats = st; if ((location.hash.replace("#", "") || "home") === "home") App.render(); }).catch(() => {});
+  })();
+})();

@@ -1,0 +1,138 @@
+// 공통: 상태, API 호출(실제/미리보기), 유틸, 로그인 시트
+window.App = (() => {
+  const CFG = window.CONFIG || {};
+  const REQUIRED = CFG.REQUIRED || 7;
+  const DEMO = !CFG.API;
+  const PARTS = { "기획/디자인": "p-pink", "프론트엔드": "p-sky", "백엔드": "p-mint" };
+  const PAPERS = ["cream", "pink", "mint", "sky", "lilac", "lemon"];
+  const STICKERS = ["🦁", "🔥", "💛", "🎉", "🍀", "☕", "🌙", "👏", "🥹", "💻"];
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    // 카톡 인앱 브라우저를 닫아도 로그인이 유지되도록 localStorage 사용 (개인 폰 링크 전제)
+    get(k) { try { return JSON.parse(localStorage.getItem("rp14:" + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem("rp14:" + k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem("rp14:" + k); } catch {} },
+  };
+
+  // 상태
+  const S = {
+    members: [], recap: [], stats: null,
+    code: store.get("code"), me: null, part: "", assigned: [], sent: {}, extra: store.get("extra") || [],
+    revealAt: null, revealed: false,
+  };
+  const part = (n) => (S.members.find((m) => m.name === n) || {}).part || "";
+
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+  }
+
+  async function loadStatic() {
+    const get = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    const [m, r] = await Promise.all([get("data/members.json"), get("data/recap.json")]);
+    S.members = m; S.recap = r.slides;
+  }
+
+  /* ---------- API ---------- */
+  async function post(action, payload) {
+    if (DEMO) return Demo.post(action, payload);
+    let r, j;
+    try {
+      r = await fetch(CFG.API, {
+        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload }),
+      });
+    } catch { throw new Error("인터넷 연결을 확인하고 다시 시도해 주세요."); }
+    try { j = await r.json(); } catch { throw new Error("서버가 잠시 응답하지 않아요. 조금 뒤에 다시 시도해 주세요."); }
+    if (j.error) throw new Error(j.error);
+    return j;
+  }
+  async function getStats() {
+    if (DEMO) return Demo.stats();
+    const r = await fetch(CFG.API + "?action=stats"); // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
+    return r.json();
+  }
+
+  async function login(code) {
+    const j = await post("login", { code });
+    S.code = code; store.set("code", code);
+    S.me = j.name; S.part = j.part; S.assigned = j.assigned;
+    S.sent = Object.fromEntries(j.sent.map((m) => [m.to, m]));
+    S.revealAt = new Date(j.revealAt); S.revealed = j.revealed;
+    // 서버에 글이 있는 '추가한 사람'은 다시 목록에 복원
+    j.sent.forEach((m) => { if (!S.assigned.includes(m.to) && !S.extra.includes(m.to)) S.extra.push(m.to); });
+    store.set("extra", S.extra);
+    return j;
+  }
+  function logout() { store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
+
+  /* ---------- 로그인 시트 ---------- */
+  // 시트(모달): 열릴 때 뒤 화면 스크롤 잠금, 포커스는 시트 안으로
+  let lastFocus = null;
+  function openSheet(html, opts = {}) {
+    lastFocus = document.activeElement;
+    const sh = $("#sheet"); sh.innerHTML = html; sh.dataset.guard = opts.guard ? "1" : "";
+    $("#veil").classList.add("on"); document.body.classList.add("lock");
+  }
+  function closeSheet() {
+    if (App.onSheetClose) { try { App.onSheetClose(); } catch {} App.onSheetClose = null; }
+    $("#veil").classList.remove("on"); document.body.classList.remove("lock");
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch {}
+  }
+
+  function askCode(next) {
+    openSheet(`<h3>개인 코드를 입력해 주세요</h3>
+      <p class="hint">운영진이 카톡으로 보낸 6자리 코드예요. 이 코드로 쓰고, 공개되는 날 내 롤링페이퍼도 열어요.</p>
+      <form class="code" id="cf"><input id="code" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="A1B2C3" aria-label="개인 코드"><button class="b2 pri" id="cbtn">확인</button></form>
+      <div class="err" id="err"></div><div class="foot"><button class="b2" data-close>닫기</button></div>`);
+    setTimeout(() => $("#code").focus(), 50);
+    $("#cf").onsubmit = async (e) => {
+      e.preventDefault();
+      const c = $("#code").value.trim().toUpperCase();
+      if (c.length < 4) { $("#err").textContent = "코드를 다시 확인해 주세요."; return; }
+      $("#cbtn").disabled = true;
+      try { await login(c); closeSheet(); location.hash = next; App.render(); toast(`${S.me}님, 반가워요!`); }
+      catch (err) { $("#err").textContent = err.message || "잠시 후 다시 시도해 주세요."; }
+      finally { const b = $("#cbtn"); if (b) b.disabled = false; }
+    };
+  }
+
+  /* ---------- 미리보기용 가짜 서버 ---------- */
+  const Demo = {
+    db: {
+      assigned: ["고선태", "구서영", "이수정", "이유준", "이윤서", "이정준", "이창운"],
+      sent: [
+        { to: "고선태", body: "선태야 백엔드 파트 1년 동안 진짜 든든했다. 세션 자료 새벽까지 만들던 거 다 봤어. 고맙다!", paper: "mint", sticker: "🔥", anonymous: false },
+        { to: "이윤서", body: "윤서 덕분에 우리 행사 포스터가 늘 제일 예뻤어요 💛", paper: "pink", sticker: "💛", anonymous: false },
+      ],
+      total: 143, writers: 24, revealed: false,
+      inbox: [
+        { from: "고선태", body: "대표님 1년 동안 진짜 고생 많으셨어요. 경진대회 준비하면서 새벽마다 단톡 울리던 거 평생 못 잊을 듯 ㅋㅋ", paper: "mint", sticker: "🔥" },
+        { from: null, body: "형 덕분에 처음으로 서비스 배포까지 해봤어요. 내년에도 밥 사주세요!!", paper: "lemon", sticker: "🦁" },
+        { from: "이윤서", body: "회의 때마다 정리 깔끔하게 해주셔서 늘 감사했어요. 졸업 전까지 자주 봐요 :)", paper: "pink", sticker: "💛" },
+        { from: "임기주", body: "대동제 오픈 전날 밤, 같이 버그 잡던 거 레전드였다", paper: "sky", sticker: "💻" },
+        { from: null, body: "멋사 하길 진짜 잘했다고 생각하게 해준 사람. 고마워요", paper: "cream", sticker: "🥹" },
+        { from: "조민준", body: "대상 받은 거 반은 형 덕분임 ㅋㅋ 고생했어", paper: "lilac", sticker: "🎉" },
+      ],
+    },
+    reveal: new Date("2026-12-28T18:00:00+09:00"),
+    async post(action, p) {
+      await new Promise((r) => setTimeout(r, 250));
+      const d = this.db;
+      if (action === "login") return { name: "우태호", part: "백엔드", assigned: d.assigned, sent: d.sent, revealAt: this.reveal.toISOString(), revealed: d.revealed };
+      if (action === "write") {
+        const i = d.sent.findIndex((m) => m.to === p.to); const row = { to: p.to, body: p.body, paper: p.paper, sticker: p.sticker, anonymous: !!p.anonymous };
+        if (i >= 0) d.sent[i] = row; else { d.sent.push(row); d.total++; }
+        return { ok: true };
+      }
+      if (action === "delete") { const i = d.sent.findIndex((m) => m.to === p.to); if (i >= 0) { d.sent.splice(i, 1); d.total--; } return { ok: true }; }
+      if (action === "inbox") return d.revealed ? { locked: false, name: "우태호", count: d.inbox.length, messages: d.inbox } : { locked: true, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
+      throw new Error("unknown");
+    },
+    async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
+  };
+
+  return { CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+})();
