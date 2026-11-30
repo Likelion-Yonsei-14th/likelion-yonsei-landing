@@ -23,7 +23,7 @@
       const [D, H, M] = left();
       return `<section class="lock"><div class="env">${envelope(Number(data.count) || 0)}</div><div>
         <h2>${esc(data.name)}님에게<br>${Number(data.count) || 0}개의 마음이 도착했어요</h2>
-        <p class="lead">누가 뭐라고 썼는지는 공개 시각에 열려요. 조금만 기다려 주세요.</p>
+        <p class="lead">종무식 날 현장에서 열립니다. 조금만 기다려 주세요.</p>
         <div class="dd" id="dd"><div><b>${D}</b><span>일</span></div><div><b>${H}</b><span>시간</span></div><div><b>${M}</b><span>분</span></div></div>${peek}</div></section>`;
     }
     if (!data.messages.length) return `<h2>${esc(data.name)}님의 롤링페이퍼</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;

@@ -84,7 +84,7 @@ window.App = (() => {
 
   function askCode(next) {
     openSheet(`<h3>개인 코드를 입력해 주세요</h3>
-      <p class="hint">운영진이 카톡으로 보낸 6자리 코드예요. 이 코드로 쓰고, 공개되는 날 내 롤링페이퍼도 열어요.</p>
+      <p class="hint">운영진이 카톡으로 보낸 6자리 코드예요. 이 코드로 쓰고, 종무식 날 현장에서 내 롤링페이퍼도 열어요.</p>
       <form class="code" id="cf"><input id="code" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="A1B2C3" aria-label="개인 코드"><button class="b2 pri" id="cbtn">확인</button></form>
       <div class="err" id="err"></div><div class="foot"><button class="b2" data-close>닫기</button></div>`);
     setTimeout(() => $("#code").focus(), 50);
