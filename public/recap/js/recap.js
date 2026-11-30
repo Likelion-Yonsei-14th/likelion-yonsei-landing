@@ -38,13 +38,18 @@
     const parts = s.parts ? `<div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
       <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
+    // miles: [[숫자, 이름, 설명]] — 이정표. 숫자만큼 칸이 차례로 켜짐
+    let mi = 0;
+    const miles = s.miles ? `<div class="miles">${s.miles.map(([n, label, note], r) => `<div class="ml" style="--r:${r}">
+      <b class="mn">${n}</b><div class="mt"><p>${esc(label)}</p><small>${esc(note || "")}</small>
+      <span class="mp">${Array.from({ length: n }, () => `<i style="--k:${mi++}"></i>`).join("")}</span></div></div>`).join("")}</div>` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${esc(s.sub)}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
     const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
