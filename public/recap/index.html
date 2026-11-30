@@ -276,6 +276,15 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 /* wall notes are buttons now */
 .wall button.note{border:0;text-align:left;cursor:pointer;transition:transform .2s}
 .wall button.note:hover{transform:rotate(0) translateY(-3px)!important}
+/* easter egg after finishing the required letters */
+.egg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(16,13,11,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .4s ease;overflow:hidden}
+.egg.on{opacity:1}
+.egg .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.egg-in{position:relative;z-index:1;max-width:420px;width:100%}
+.egg-k{color:var(--or2);font-weight:700;font-size:15px;margin:0 0 14px}
+.egg-b{font-size:clamp(44px,12vw,72px);line-height:1.08;letter-spacing:-.04em;font-weight:900;margin:0 0 18px}
+.egg-s{color:var(--dim);font-size:16px;line-height:1.6;margin:0 0 28px}
+.egg.on .egg-b{animation:rise .8s .15s cubic-bezier(.22,.8,.24,1) both}
 /* one-by-one reader */
 .reader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;grid-template-rows:1fr auto;padding:max(56px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:rgba(16,13,11,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .36s ease}
 .reader.on{opacity:1}
@@ -321,13 +330,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=97514ec"></script>
-<script src="js/core.js?v=97514ec"></script>
-<script src="js/home.js?v=97514ec"></script>
-<script src="js/write.js?v=97514ec"></script>
-<script src="js/inbox.js?v=97514ec"></script>
-<script src="js/story.js?v=97514ec"></script>
-<script src="js/recap.js?v=97514ec"></script>
-<script src="js/main.js?v=97514ec"></script>
+<script src="config.js?v=943b208"></script>
+<script src="js/core.js?v=943b208"></script>
+<script src="js/home.js?v=943b208"></script>
+<script src="js/write.js?v=943b208"></script>
+<script src="js/inbox.js?v=943b208"></script>
+<script src="js/story.js?v=943b208"></script>
+<script src="js/recap.js?v=943b208"></script>
+<script src="js/main.js?v=943b208"></script>
 </body>
 </html>

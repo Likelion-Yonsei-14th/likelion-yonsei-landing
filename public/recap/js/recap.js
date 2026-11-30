@@ -83,6 +83,8 @@
     fx = requestAnimationFrame(step);
   }
 
+  App.confetti = confetti; // 이스터에그 등 다른 화면에서도 사용
+
   // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
   let paused = false, tStart = 0, tDur = DUR;
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
