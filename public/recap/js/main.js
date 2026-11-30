@@ -8,7 +8,11 @@
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
     const view = App.views[v] ? v : "home";
     if (view !== "recap" && App.stopStory) App.stopStory(); // 뒤로 가기 등으로 리캡을 벗어나면 오버레이 닫기
-    if (NEED_LOGIN.includes(view) && !S.me) { $("#view").innerHTML = App.views.home(); return App.askCode(view); }
+    if (NEED_LOGIN.includes(view) && !S.me) {
+      // 저장된 코드로 로그인하는 중이면 기다리게 하지 말고 그 화면 모양의 스켈레톤부터
+      if (App.authPending) { $("#view").innerHTML = App.skel[view](); return; }
+      $("#view").innerHTML = App.views.home(); return App.askCode(view);
+    }
     if (view === "recap") { $("#view").innerHTML = App.views.home(); return App.startStory && App.startStory(); }
     $("#view").innerHTML = App.views[view]();
     App.after && App.after[view] && App.after[view]();
@@ -31,11 +35,14 @@
     $("#demo").hidden = !App.DEMO;
     $("#qa").hidden = !App.CFG.QA;
     if (App.CFG.QA) document.title = "[QA] " + document.title;
+    const stats = App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 숫자는 처음부터 병렬로
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
-    if (S.code && !S.me) { try { await App.login(S.code); } catch { App.logout(); } }
+    if (S.code && !S.me) { // 로그인은 뒤에서: 화면은 바로 그리고, 끝나면 다시 그림
+      App.authPending = App.login(S.code).catch(() => App.logout()).finally(() => { App.authPending = null; if (location.hash !== "#recap") App.render(); });
+    }
     // 주소로 바로 들어왔을 때(첫 화면): 리캡부터 쭉 보여 주고, 끝나면 홈으로
     if (!location.hash) { history.replaceState(null, "", "#recap"); App.introRecap = true; }
     App.render();
-    App.getStats().then((st) => { S.stats = st; if ((location.hash.replace("#", "") || "home") === "home") App.render(); }).catch(() => {});
+    stats.then(() => { if ((location.hash.replace("#", "") || "home") === "home" && !$("#veil").classList.contains("on")) App.render(); });
   })();
 })();

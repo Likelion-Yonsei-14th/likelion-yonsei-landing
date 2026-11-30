@@ -20,7 +20,7 @@
     meta: { text: "", style: "plain", size: 1, tx: 50, ty: 72, sticker: "", sx: 76, sy: 22, tone: "ink" } });
 
   App.views.mine = () => {
-    if (!ed) return `<p class="lead">불러오는 중이에요…</p>`;
+    if (!ed) return App.skel.mine();
     const m = ed.meta;
     return `<div class="head"><div><h2>나만의 리캡 만들기</h2>
         <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날, 14기 리캡 끝에 모두의 RECAP이 이어서 나와요.</p></div></div>

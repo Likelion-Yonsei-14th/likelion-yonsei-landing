@@ -55,6 +55,18 @@ window.App = (() => {
     return r.json();
   }
 
+  /* ---------- 로딩 스켈레톤: 앱스 스크립트 응답(1~3초) 동안 실제 화면 자리를 반투명 칸으로 ---------- */
+  const sk = (st) => `<i class="sk" style="${st}"></i>`;
+  const skel = {
+    write: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(320px,72%)")}${sk("height:16px;width:min(240px,58%);margin-top:12px")}</div>${sk("width:132px;height:58px;border-radius:999px")}</div>
+      ${sk("height:14px;width:70px;margin:28px 0 12px")}<div class="grid">${Array.from({ length: 6 }, () => sk("").replace('class="sk"', 'class="sk sk-card"')).join("")}</div>`,
+    inbox: () => `<section class="sealed" aria-busy="true"><div class="env">${sk("aspect-ratio:320/232;width:100%;max-width:480px;margin:0 auto;border-radius:14px")}</div>
+      <div>${sk("height:36px;width:min(280px,70%)")}${sk("height:36px;width:min(340px,85%);margin-top:10px")}${sk("height:16px;width:min(300px,75%);margin-top:18px")}
+      <div class="sk-dd">${sk("")}${sk("")}${sk("")}</div></div></section>`,
+    mine: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(280px,70%)")}${sk("height:16px;width:min(320px,80%);margin-top:12px")}</div></div>
+      ${sk("aspect-ratio:9/16;width:min(360px,100%);margin:24px auto 0;border-radius:22px")}`,
+  };
+
   async function login(code) {
     const j = await post("login", { code });
     S.code = code; store.set("code", code);
@@ -64,6 +76,7 @@ window.App = (() => {
     // 서버에 글이 있는 '추가한 사람'은 다시 목록에 복원
     j.sent.forEach((m) => { if (!S.assigned.includes(m.to) && !S.extra.includes(m.to)) S.extra.push(m.to); });
     store.set("extra", S.extra);
+    setTimeout(() => App.prefetchInbox && App.prefetchInbox(), 0); // 내 롤링페이퍼는 미리 받아 둠
     return j;
   }
   function logout() { store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
@@ -92,10 +105,10 @@ window.App = (() => {
       e.preventDefault();
       const c = $("#code").value.trim().toUpperCase();
       if (c.length < 4) { $("#err").textContent = "코드를 다시 확인해 주세요."; return; }
-      $("#cbtn").disabled = true;
+      $("#cbtn").disabled = true; $("#cbtn").textContent = "확인 중…";
       try { await login(c); closeSheet(); location.hash = next; App.render(); toast(`${S.me}님, 반가워요!`); }
       catch (err) { $("#err").textContent = err.message || "잠시 후 다시 시도해 주세요."; }
-      finally { const b = $("#cbtn"); if (b) b.disabled = false; }
+      finally { const b = $("#cbtn"); if (b) { b.disabled = false; b.textContent = "확인"; } }
     };
   }
 
@@ -144,5 +157,5 @@ window.App = (() => {
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();

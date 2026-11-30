@@ -12,7 +12,7 @@
   ];
 
   const dday = () => {
-    if (!S.stats) return "–";
+    if (!S.stats) return `<i class="sk" style="display:inline-block;width:2.4em;height:.8em;vertical-align:middle"></i>`;
     const d = Math.ceil((new Date(S.stats.revealAt) - new Date()) / 864e5);
     return S.stats.revealed ? "공개" : d > 0 ? `D-${d}` : "D-DAY";
   };
