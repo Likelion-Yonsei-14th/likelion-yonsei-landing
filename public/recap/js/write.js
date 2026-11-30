@@ -1,6 +1,6 @@
 // 쓰기: 필수 7명 카드 + '+'로 추가한 사람 + 편지지 에디터
 (() => {
-  const { S, $, esc, part, PARTS, PAPERS, STICKERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
+  const { S, $, esc, part, PARTS, PAPERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
   const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.6, -0.8];
   let draft = null;
 
@@ -17,16 +17,17 @@
       <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
 
   App.views.write = () => {
-    const done = S.assigned.filter((n) => S.sent[n]).length;
+    const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
     return `<div class="head"><div><h2>${esc(S.me)}님의 롤링페이퍼</h2>
-        <p class="lead" style="margin:0">필수 ${REQUIRED}명은 함께한 팀원, 같은 파트, 올해 덜 친했던 사자를 섞어 골랐어요. 더 쓰고 싶은 사람은 + 로 추가하세요.</p></div>
-      <div class="prog">${ring(done, REQUIRED)}<div><b>${done}/${REQUIRED}</b><span>${done >= REQUIRED ? "필수 완료! 🎉" : `필수 ${REQUIRED - done}명 남았어요`}</span></div></div></div>
-      <p class="sec">필수 ${REQUIRED}명</p>
+        <p class="lead" style="margin:0">필수 ${need}명은 평소 접점이 적었던 다른 파트 사자들로 골랐어요. ${need}명을 다 쓰면 더 쓰고 싶은 사람에게도 쓸 수 있어요.</p></div>
+      <div class="prog">${ring(done, need)}<div><b>${done}/${need}</b><span>${open ? "필수 완료! 🎉" : `필수 ${need - done}명 남았어요`}</span></div></div></div>
+      <p class="sec">필수 ${need}명</p>
       <div class="grid">${S.assigned.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>
       <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
       <div class="grid">${S.extra.map((n, i) => card(n, i + 3, `${part(n)} · 내가 추가`, "쓰기", !S.sent[n])).join("")}
-        <button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button></div>
+        ${open ? `<button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button>`
+          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>
       <p class="sec" style="margin-top:40px"><button class="toggle" id="logout">다른 코드로 들어가기</button></p>`;
   };
 
@@ -52,10 +53,8 @@
     openSheet(`<h3>To. ${esc(to)}</h3>
       <p class="hint">${esc(part(to))} · 종무식 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
-      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea>
-        <span class="st" id="pst">${esc(draft.sticker)}</span><div class="count" id="cnt">${draft.body.length}/600</div></div>
+      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
-      <div class="row"><span class="lb">스티커</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}</div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
       <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
@@ -68,13 +67,16 @@
       const body = draft.body.trim();
       if (!body) { $("#tx").focus(); return; }
       const b = $("#save"); b.disabled = true; b.textContent = "보내는 중…";
+      const wasOpen = S.assigned.every((n) => S.sent[n]);
       try {
         await post("write", { code: S.code, to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous });
         const isNew = !S.sent[to];
         S.sent[to] = { to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous };
         if (isNew && S.stats) S.stats.total++;
         store.del(dkey(to)); App.onSheetClose = null;
-        closeSheet(); App.render(); toast(`${to}님에게 보냈어요 ✉`);
+        closeSheet(); App.render();
+        const all = S.assigned.every((n) => S.sent[n]);
+        toast(all && S.assigned.includes(to) && wasOpen === false ? `필수 ${S.assigned.length}명 완료! 이제 더 쓰고 싶은 사람에게도 쓸 수 있어요 🎉` : `${to}님에게 보냈어요 ✉`);
       } catch (err) { $("#werr").textContent = err.message || "보내지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; b.textContent = "다시 보내기"; }
     };
     const d = $("#del");
@@ -86,7 +88,10 @@
   }
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest("#addp")) return picker();
+    if (e.target.closest("#addp")) {
+      if (S.assigned.some((n) => !S.sent[n])) return toast(`필수 ${S.assigned.length}명을 먼저 다 써 주세요`);
+      return picker();
+    }
     const ad = e.target.closest("[data-add]");
     const rm = e.target.closest("[data-rm]");
     if (rm) { e.stopPropagation(); S.extra = S.extra.filter((x) => x !== rm.dataset.rm); store.set("extra", S.extra); App.render(); toast("목록에서 뺐어요"); return; }
@@ -95,7 +100,5 @@
     if (t) return editor(t.dataset.to);
     const p = e.target.closest("[data-paper]");
     if (p && draft) { draft.paper = p.dataset.paper; $("#pp").className = `paper p-${draft.paper}`; document.querySelectorAll("[data-paper]").forEach((x) => x.classList.toggle("on", x === p)); return; }
-    const k = e.target.closest("[data-stk]");
-    if (k && draft) { draft.sticker = k.dataset.stk; $("#pst").textContent = draft.sticker; document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x === k)); }
   });
 })();
