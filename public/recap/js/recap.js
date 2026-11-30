@@ -96,8 +96,8 @@
     const N = 150;
     const env = Array.from({ length: N }, () => {
       const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
-      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.7, w: 20 + z * 44, vy: (0.008 + z * 0.012 + Math.random() * 0.004) * H,
-        vx: (Math.random() - .5) * 2.4, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .08, ph: Math.random() * 6.28, z };
+      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.75, w: 20 + z * 44, vy: (0.0024 + z * 0.0018 + Math.random() * 0.0010) * H,
+        vx: (Math.random() - .5) * 0.5, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .02, sw: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28, z };
     }).sort((a, b) => a.z - b.z);
     const draw = (e) => {
       // 원근: 화면 위(가까이)에선 크고 선명, 아래로 떨어질수록 멀어지며 작고 희미해짐
@@ -116,10 +116,11 @@
     const step = () => {
       g.clearRect(0, 0, W, H); f++; let live = 0;
       for (const e of env) {
-        e.y += e.vy; e.x += e.vx + Math.sin((f + e.ph * 20) / 14) * 1.2; e.rot += e.vr; e.ph += 0.35 + e.z * 0.2;
+        // 컨페티처럼 살랑살랑: 느린 낙하 + 좌우 흔들림 + 천천히 뒤집힘
+        e.y += e.vy; e.x += e.vx + Math.sin(f / 38 + e.ph) * e.sw; e.rot += e.vr + Math.cos(f / 45 + e.ph) * 0.006; e.ph += 0.05 + e.z * 0.04;
         if (e.y > H + 80) continue; live++; draw(e);
       }
-      if (live && f < 420 && host.isConnected) fx = requestAnimationFrame(step); else c.remove();
+      if (live && f < 1200 && host.isConnected) fx = requestAnimationFrame(step); else c.remove();
     };
     fx = requestAnimationFrame(step);
   } // 이스터에그 등 다른 화면에서도 사용
