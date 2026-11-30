@@ -44,9 +44,10 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
     preload(); tick();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
+    const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
   }
   const bars = () => `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>`;
   // 폭죽: 슬라이드에 "confetti": true 가 있으면 뜨는 순간 양쪽 아래에서 터짐 (모션 줄이기 설정이면 생략)
@@ -83,7 +84,45 @@
     fx = requestAnimationFrame(step);
   }
 
-  App.confetti = confetti; // 이스터에그 등 다른 화면에서도 사용
+  App.confetti = confetti;
+
+  // 봉투 150통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
+  function swarm(host) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cancelAnimationFrame(fx);
+    const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
+    const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const N = 150;
+    const env = Array.from({ length: N }, () => {
+      const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
+      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.7, w: 20 + z * 44, vy: (0.008 + z * 0.012 + Math.random() * 0.004) * H,
+        vx: (Math.random() - .5) * 2.4, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .08, ph: Math.random() * 6.28, z };
+    }).sort((a, b) => a.z - b.z);
+    const draw = (e) => {
+      // 원근: 화면 위(가까이)에선 크고 선명, 아래로 떨어질수록 멀어지며 작고 희미해짐
+      const k = Math.max(0, Math.min(1, 1 - e.y / H));
+      const w = e.w * (0.3 + 1.0 * k), h = w * 0.68, flap = Math.abs(Math.sin(e.ph));
+      g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(1, 0.35 + 0.65 * flap); g.globalAlpha = (0.08 + 0.92 * k) * (0.55 + e.z * 0.45);
+      g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 6 + e.z * 8; g.shadowOffsetY = 2 + e.z * 4;
+      g.fillStyle = "#ffffff"; g.fillRect(-w / 2, -h / 2, w, h);
+      g.shadowColor = "transparent";
+      g.strokeStyle = "#d9c7a6"; g.lineWidth = 1; g.strokeRect(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1);
+      g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(0, h * 0.08); g.lineTo(w / 2, -h / 2); g.stroke();
+      g.fillStyle = "#e8640a"; g.beginPath(); g.arc(0, h * 0.08, w * 0.1, 0, 6.29); g.fill();
+      g.restore();
+    };
+    let f = 0;
+    const step = () => {
+      g.clearRect(0, 0, W, H); f++; let live = 0;
+      for (const e of env) {
+        e.y += e.vy; e.x += e.vx + Math.sin((f + e.ph * 20) / 14) * 1.2; e.rot += e.vr; e.ph += 0.35 + e.z * 0.2;
+        if (e.y > H + 80) continue; live++; draw(e);
+      }
+      if (live && f < 420 && host.isConnected) fx = requestAnimationFrame(step); else c.remove();
+    };
+    fx = requestAnimationFrame(step);
+  } // 이스터에그 등 다른 화면에서도 사용
 
   // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
   let paused = false, tStart = 0, tDur = DUR;
