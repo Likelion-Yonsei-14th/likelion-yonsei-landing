@@ -260,9 +260,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .envx.can:hover .e-flap{transform:rotateX(-8deg)}
 .e-flap{transition:transform .4s ease}
 .envx.opening .e-seal{animation:none}
-/* 뚜껑이 위로 활짝 젖혀지고 편지가 올라올 자리를 만들기 위해 봉투를 살짝 내리고 줄임 */
-.envx{transition:transform .8s cubic-bezier(.3,.7,.2,1)}
-.envx.opening{transform:translateY(clamp(48px,16vw,96px)) scale(.9);transition-delay:.6s}
+/* 뚜껑이 위로 활짝 젖혀질 자리: 봉투 위 여백을 늘려 아래 글까지 함께 내려가게 (겹침 없음) */
+.envx{transition:margin-top .8s cubic-bezier(.3,.7,.2,1)}
+.envx.opening{margin-top:clamp(56px,20vw,110px);transition-delay:.6s}
 /* wax seal is peeled: lifts from the lower-left edge, hangs a beat, then lifts away; a faint mark stays on the flap */
 .e-seal .l{transform-origin:85% 15%}
 .envx.opening .e-seal .l{animation:peel 1s cubic-bezier(.45,.05,.25,1) forwards}
@@ -367,13 +367,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=c21279d"></script>
-<script src="js/core.js?v=c21279d"></script>
-<script src="js/home.js?v=c21279d"></script>
-<script src="js/write.js?v=c21279d"></script>
-<script src="js/inbox.js?v=c21279d"></script>
-<script src="js/story.js?v=c21279d"></script>
-<script src="js/recap.js?v=c21279d"></script>
-<script src="js/main.js?v=c21279d"></script>
+<script src="config.js?v=4b60edb"></script>
+<script src="js/core.js?v=4b60edb"></script>
+<script src="js/home.js?v=4b60edb"></script>
+<script src="js/write.js?v=4b60edb"></script>
+<script src="js/inbox.js?v=4b60edb"></script>
+<script src="js/story.js?v=4b60edb"></script>
+<script src="js/recap.js?v=4b60edb"></script>
+<script src="js/main.js?v=4b60edb"></script>
 </body>
 </html>
