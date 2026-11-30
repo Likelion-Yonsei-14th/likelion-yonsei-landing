@@ -1,7 +1,7 @@
 // 공통: 상태, API 호출(실제/미리보기), 유틸, 로그인 시트
 window.App = (() => {
   const CFG = window.CONFIG || {};
-  const REQUIRED = CFG.REQUIRED || 7;
+  const REQUIRED = CFG.REQUIRED || 6;
   const DEMO = !CFG.API;
   const PARTS = { "기획/디자인": "p-pink", "프론트엔드": "p-sky", "백엔드": "p-mint" };
   const PAPERS = ["cream", "pink", "mint", "sky", "lilac", "lemon"];
@@ -102,7 +102,7 @@ window.App = (() => {
   /* ---------- 미리보기용 가짜 서버 ---------- */
   const Demo = {
     db: {
-      assigned: ["고선태", "구서영", "이수정", "이유준", "이윤서", "이정준", "이창운"],
+      assigned: ["고선태", "구서영", "이수정", "이유준", "이윤서", "이정준"],
       sent: [
         { to: "고선태", body: "선태야 백엔드 파트 1년 동안 진짜 든든했다. 세션 자료 새벽까지 만들던 거 다 봤어. 고맙다!", paper: "mint", sticker: "🔥", anonymous: false },
         { to: "이윤서", body: "윤서 덕분에 우리 행사 포스터가 늘 제일 예뻤어요 💛", paper: "pink", sticker: "💛", anonymous: false },

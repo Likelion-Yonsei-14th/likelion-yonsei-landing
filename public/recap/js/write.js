@@ -1,4 +1,4 @@
-// 쓰기: 필수 7명 카드 + '+'로 추가한 사람 + 편지지 에디터
+// 쓰기: 필수 6명 카드 + '+'로 추가한 사람 + 편지지 에디터
 (() => {
   const { S, $, esc, part, PARTS, PAPERS, STICKERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
   const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.6, -0.8];
