@@ -50,6 +50,7 @@
     const bar = $("#story").querySelectorAll(".bars b")[i];
     requestAnimationFrame(() => { bar.style.transition = `width ${DUR}ms linear`; bar.style.width = "100%"; });
     if (i < list.length - 1) timer = setTimeout(next, DUR);
+    else timer = setTimeout(() => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }, DUR); // 마지막 장이 끝나면 홈으로
   }
   function drawStory(st, x) {
     const img = imgs[x.name];

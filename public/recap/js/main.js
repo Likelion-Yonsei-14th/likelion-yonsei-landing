@@ -33,6 +33,8 @@
     if (App.CFG.QA) document.title = "[QA] " + document.title;
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
     if (S.code && !S.me) { try { await App.login(S.code); } catch { App.logout(); } }
+    // 주소로 바로 들어왔을 때(첫 화면): 리캡부터 쭉 보여 주고, 끝나면 홈으로
+    if (!location.hash) { history.replaceState(null, "", "#recap"); App.introRecap = true; }
     App.render();
     App.getStats().then((st) => { S.stats = st; if ((location.hash.replace("#", "") || "home") === "home") App.render(); }).catch(() => {});
   })();
