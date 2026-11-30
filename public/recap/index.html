@@ -8,7 +8,7 @@
 <meta name="description" content="멋쟁이사자처럼 연세대 14기, 1년 동안 하지 못한 말을 남겨 주세요. 종무식 날 현장에서 열립니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="14기, 정말 수고했어요 🦁">
-<meta property="og:description" content="한 사람이 7명에게. 종무식 날 현장에서 열립니다.">
+<meta property="og:description" content="한 사람이 6명에게. 종무식 날 현장에서 열립니다.">
 <meta property="og:url" content="https://www.likelion-yonsei.com/recap">
 <meta property="og:image" content="https://www.likelion-yonsei.com/recap/og.png">
 <meta property="og:image:width" content="800"><meta property="og:image:height" content="400">
@@ -125,6 +125,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent}
 .sw.on{border-color:var(--ink)}
 .stk{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--wall);font-size:20px}
+.stk-in{width:58px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--wall);text-align:center;font-size:18px}
+.stk-in.on{border-color:var(--or);background:#2b1a0e}
 .stk.on{border-color:var(--or);background:#2b1a0e}
 .tog{display:flex;align-items:center;gap:10px;font-size:15px}
 .tog input{width:20px;height:20px;accent-color:var(--or)}
@@ -158,7 +160,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .sc.t-ink{background:#151413;color:#f4efe8}.sc.t-orange{background:#ff7710}.sc.t-cream{background:#fbf3df}.sc.t-pink{background:#ffd0d8}.sc.t-mint{background:#c4ebd6}
 .sc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;pointer-events:none}
 .sc.edit .sc-img{inset:auto;object-fit:fill}
-.sc-t{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:86%;text-align:center;font-weight:800;font-size:7.4cqw;line-height:1.3;letter-spacing:-.02em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.sc-t{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:86%;text-align:center;font-weight:800;font-size:calc(6.6cqw * var(--fs, 1));line-height:1.3;letter-spacing:-.02em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .sc-t span{padding:.08em .32em;border-radius:.3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sc-t.s-plain{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35)}
 .sc:not(:has(.sc-img)) .sc-t.s-plain{color:inherit;text-shadow:none}
@@ -226,23 +228,27 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .e-seal span{position:absolute;inset:0}
 .e-seal .r{visibility:hidden}
 .e-seal svg{width:100%;height:100%;display:block;overflow:visible}
-.envx.opening .e-seal .l{clip-path:polygon(0 0,52% 0,46% 22%,55% 40%,45% 58%,54% 76%,48% 100%,0 100%)}
-.envx.opening .e-seal .r{visibility:visible;clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%,54% 76%,45% 58%,55% 40%,46% 22%)}
 .envx.can{cursor:pointer}
 .envx.can .e-seal{animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,140,40,0))}50%{filter:drop-shadow(0 0 14px rgba(255,140,40,.55))}}
 .envx.can:hover .e-flap{transform:rotateX(-8deg)}
 .e-flap{transition:transform .4s ease}
 .envx.opening .e-seal{animation:none}
-.envx.opening .e-seal .l{animation:splitL .6s cubic-bezier(.3,.7,.3,1) forwards}
-.envx.opening .e-seal .r{animation:splitR .6s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes splitL{30%{transform:translate(-4%,0) rotate(-4deg);opacity:1}to{transform:translate(-24%,44%) rotate(-26deg);opacity:0}}
-@keyframes splitR{30%{transform:translate(4%,0) rotate(4deg);opacity:1}to{transform:translate(24%,44%) rotate(22deg);opacity:0}}
-.envx.opening .e-flap{animation:flap .8s .4s cubic-bezier(.5,0,.3,1) forwards}
+/* wax seal is peeled: lifts from the lower-left edge, hangs a beat, then lifts away; a faint mark stays on the flap */
+.e-seal .l{transform-origin:85% 15%}
+.envx.opening .e-seal .l{animation:peel 1s cubic-bezier(.45,.05,.25,1) forwards}
+@keyframes peel{
+  0%{transform:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  28%{transform:perspective(260px) rotateX(16deg) rotateY(-18deg) translate(1%,-2%);filter:drop-shadow(-3px 6px 5px rgba(0,0,0,.3))}
+  55%{transform:perspective(260px) rotateX(26deg) rotateY(-30deg) translate(6%,-14%) rotate(5deg) scale(1.04);filter:drop-shadow(-6px 12px 10px rgba(0,0,0,.28));opacity:1}
+  100%{transform:perspective(260px) rotateX(30deg) rotateY(-34deg) translate(60%,-110%) rotate(16deg) scale(1.08);filter:drop-shadow(-10px 20px 16px rgba(0,0,0,.2));opacity:0}}
+.e-mark{opacity:0;transition:opacity .5s .3s}
+.envx.opening .e-mark{opacity:1}
+.envx.opening .e-flap{animation:flap .85s .85s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes flap{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
-.envx.opening .e-letters i:nth-child(1){transform:translateY(-34%) rotate(-6deg);transition-delay:1.05s}
-.envx.opening .e-letters i:nth-child(2){transform:translateY(-44%) rotate(4deg);transition-delay:1.15s}
-.envx.opening .e-letters i:nth-child(3){transform:translateY(-54%) rotate(-1deg);transition-delay:1.25s}
+.envx.opening .e-letters i:nth-child(1){transform:translateY(-34%) rotate(-6deg);transition-delay:1.5s}
+.envx.opening .e-letters i:nth-child(2){transform:translateY(-44%) rotate(4deg);transition-delay:1.6s}
+.envx.opening .e-letters i:nth-child(3){transform:translateY(-54%) rotate(-1deg);transition-delay:1.7s}
 .unseal{max-width:520px;margin:0 auto;text-align:center;display:grid;gap:6px;justify-items:center;padding-top:clamp(8px,3vh,32px)}
 .unseal .env{width:100%;margin-bottom:22px}
 .unseal .lead{margin:6px 0 14px}
@@ -259,7 +265,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .lt p{margin:0;flex:1;font-family:"Nanum Pen Script",cursive;font-size:clamp(30px,4.6vw,35px);line-height:1.5;white-space:pre-wrap;background-image:linear-gradient(transparent calc(100% - 1px),rgba(43,38,32,.12) 0);background-size:100% 1.5em;background-position:0 -.12em}
 .lt footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px;font-family:"Nanum Pen Script",cursive;font-size:26px;opacity:.8}
 .lt .st{font-size:26px;font-family:system-ui}
-.reader.on .stage>.lt:only-child{animation:rise .6s cubic-bezier(.22,.8,.24,1)}
+.reader.on .stage>.lt.first{animation:rise .6s cubic-bezier(.22,.8,.24,1)}
 @keyframes rise{from{transform:translateY(40px) scale(.96);opacity:0}}
 .in-next{animation:inN .6s cubic-bezier(.22,.8,.24,1)}.out-next{animation:outN .6s cubic-bezier(.5,0,.6,1) forwards}
 .in-prev{animation:inP .6s cubic-bezier(.22,.8,.24,1)}.out-prev{animation:outP .6s cubic-bezier(.5,0,.6,1) forwards}
@@ -294,13 +300,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=c90746a"></script>
-<script src="js/core.js?v=c90746a"></script>
-<script src="js/home.js?v=c90746a"></script>
-<script src="js/write.js?v=c90746a"></script>
-<script src="js/inbox.js?v=c90746a"></script>
-<script src="js/story.js?v=c90746a"></script>
-<script src="js/recap.js?v=c90746a"></script>
-<script src="js/main.js?v=c90746a"></script>
+<script src="config.js?v=4e3c28b"></script>
+<script src="js/core.js?v=4e3c28b"></script>
+<script src="js/home.js?v=4e3c28b"></script>
+<script src="js/write.js?v=4e3c28b"></script>
+<script src="js/inbox.js?v=4e3c28b"></script>
+<script src="js/story.js?v=4e3c28b"></script>
+<script src="js/recap.js?v=4e3c28b"></script>
+<script src="js/main.js?v=4e3c28b"></script>
 </body>
 </html>

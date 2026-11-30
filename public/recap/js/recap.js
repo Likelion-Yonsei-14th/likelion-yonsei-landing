@@ -37,7 +37,7 @@
     const parts = s.parts ? `<div class="parts">${s.parts.map(([, v]) => `<div style="height:${(v / max) * 100}%">${v}</div>`).join("")}</div>
       <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n]) => `<span style="flex:1">${esc(n)}</span>`).join("")}</div>` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나의 한 장 꾸미기</button></div>` : "";
+      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
@@ -50,6 +50,7 @@
     const bar = $("#story").querySelectorAll(".bars b")[i];
     requestAnimationFrame(() => { bar.style.transition = `width ${DUR}ms linear`; bar.style.width = "100%"; });
     if (i < list.length - 1) timer = setTimeout(next, DUR);
+    else timer = setTimeout(() => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }, DUR); // 마지막 장이 끝나면 홈으로
   }
   function drawStory(st, x) {
     const img = imgs[x.name];

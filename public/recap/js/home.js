@@ -32,8 +32,7 @@
       <div class="acts">
         <button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">→</span></button>
         <button class="btn" data-go="inbox"><span>내 롤링페이퍼<small>${S.stats?.revealed ? "지금 열려 있어요" : "종무식 날 현장에서 열립니다"}</small></span><span class="arr">✉</span></button>
-        <button class="btn" data-go="mine"><span>나의 한 장 꾸미기<small>사진 한 장으로 리캡에 함께 나와요</small></span><span class="arr">＋</span></button>
-        <button class="btn" data-go="recap"><span>14기 리캡 보기<small>1년을 ${S.recap.length || 9}장으로</small></span><span class="arr">▶</span></button>
+        <button class="btn" data-go="mine"><span>리캡 만들기<small>사진 한 장 꾸미면 14기 리캡에 함께 나와요</small></span><span class="arr">＋</span></button>
       </div></div>
       <div class="board" aria-label="롤링페이퍼 보드 예시">${notes}<span class="sample">예시 문구</span></div></section>`;
   };

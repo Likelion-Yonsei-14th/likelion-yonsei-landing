@@ -1,6 +1,6 @@
-// 쓰기: 필수 7명 카드 + '+'로 추가한 사람 + 편지지 에디터
+// 쓰기: 필수 6명 카드 + '+'로 추가한 사람 + 편지지 에디터
 (() => {
-  const { S, $, esc, part, PARTS, PAPERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
+  const { S, $, esc, part, PARTS, PAPERS, STICKERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
   const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.6, -0.8];
   let draft = null;
 
@@ -16,11 +16,16 @@
       <span><span class="nm">${esc(n)}</span><br><span class="pt">${esc(sub)}</span></span>
       <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
 
+  const firstGrapheme = (v) => {
+    if (!v) return "";
+    try { return [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(v)][0].segment; } catch { return [...v][0]; }
+  };
+
   App.views.write = () => {
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
     return `<div class="head"><div><h2>${esc(S.me)}님의 롤링페이퍼</h2>
-        <p class="lead" style="margin:0">필수 ${need}명은 평소 접점이 적었던 다른 파트 사자들로 골랐어요. ${need}명을 다 쓰면 더 쓰고 싶은 사람에게도 쓸 수 있어요.</p></div>
+        <p class="lead" style="margin:0">필수 ${need}명을 다 쓰면 더 쓰고 싶은 사람에게도 쓸 수 있어요.</p></div>
       <div class="prog">${ring(done, need)}<div><b>${done}/${need}</b><span>${open ? "필수 완료! 🎉" : `필수 ${need - done}명 남았어요`}</span></div></div></div>
       <p class="sec">필수 ${need}명</p>
       <div class="grid">${S.assigned.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>
@@ -53,13 +58,21 @@
     openSheet(`<h3>To. ${esc(to)}</h3>
       <p class="hint">${esc(part(to))} · 종무식 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
-      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div></div>
+      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div><span class="st" id="pst">${esc(draft.sticker)}</span></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
+      <div class="row"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
+        <input class="stk-in${STICKERS.includes(draft.sticker) ? "" : " on"}" id="stkin" maxlength="16" placeholder="직접" aria-label="이모지 직접 입력" value="${STICKERS.includes(draft.sticker) ? "" : esc(draft.sticker)}"></div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
       <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
       <p class="hint" style="margin:10px 0 0;text-align:right;font-size:12px">쓰는 중인 글은 이 기기에 자동 저장돼요.</p>`, { guard: true });
     App.onSheetClose = () => saveDraft(to);
+    // 이모지: 기본 목록에서 고르거나 직접 입력(첫 글자 하나만 사용)
+    const setStk = (v) => { draft.sticker = v || "🦁"; $("#pst").textContent = draft.sticker;
+      document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x.dataset.stk === draft.sticker));
+      $("#stkin").classList.toggle("on", !STICKERS.includes(draft.sticker)); saveDraft(to); };
+    document.querySelectorAll("[data-stk]").forEach((b) => (b.onclick = () => { $("#stkin").value = ""; setStk(b.dataset.stk); }));
+    $("#stkin").oninput = (e) => { const g = firstGrapheme(e.target.value.trim()); if (g) { e.target.value = g; setStk(g); } };
     let t;
     $("#tx").oninput = (e) => { draft.body = e.target.value; $("#cnt").textContent = `${draft.body.length}/600`; clearTimeout(t); t = setTimeout(() => saveDraft(to), 400); };
     $("#anon").onchange = (e) => (draft.anonymous = e.target.checked);

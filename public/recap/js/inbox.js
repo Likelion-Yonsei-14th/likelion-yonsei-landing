@@ -34,8 +34,8 @@
     <div class="e-letters">${["p-pink", "p-mint", "p-sky"].map((c) => `<i class="${c}"></i>`).join("")}</div>
     <svg class="e-front" viewBox="0 0 320 232" aria-hidden="true"><path d="M12 28 L160 126 L308 28 L308 198 Q308 206 300 206 L20 206 Q12 206 12 198 Z" fill="url(#ep)"/>
       <path d="M14 204 L132 116 M306 204 L188 116" stroke="#e2d2b6" stroke-width="2" fill="none"/></svg>
-    <svg class="e-flap" viewBox="0 0 320 232" aria-hidden="true"><path d="M12 26 Q12 20 20 20 L300 20 Q308 20 308 26 L172 128 Q160 137 148 128 Z" fill="url(#ef)" filter="url(#sh)"/></svg>
-    <div class="e-seal"><span class="l">${seal}</span><span class="r">${seal}</span></div>
+    <svg class="e-flap" viewBox="0 0 320 232" aria-hidden="true"><path d="M12 26 Q12 20 20 20 L300 20 Q308 20 308 26 L172 128 Q160 137 148 128 Z" fill="url(#ef)" filter="url(#sh)"/><clipPath id="fc"><path d="M12 26 Q12 20 20 20 L300 20 Q308 20 308 26 L172 128 Q160 137 148 128 Z"/></clipPath><g class="e-mark" clip-path="url(#fc)"><circle cx="160" cy="128" r="30" fill="#e8640a" opacity=".1"/><circle cx="160" cy="128" r="26" fill="none" stroke="#c95400" stroke-opacity=".18" stroke-width="1.5"/></g></svg>
+    <div class="e-seal"><span class="l">${seal}</span></div>
   </div>`;
 
   const left = () => {
@@ -84,7 +84,7 @@
     const rd = document.createElement("div");
     rd.className = "reader"; rd.id = "reader"; rd.setAttribute("role", "dialog"); rd.setAttribute("aria-modal", "true"); rd.setAttribute("aria-label", "롤링페이퍼 읽기");
     rd.innerHTML = `<button class="rx" data-rd="close" aria-label="닫기">✕</button>
-      <div class="stage" id="stage">${letter(at)}</div>
+      <div class="stage" id="stage">${letter(at).replace('class="lt ', 'class="lt first ')}</div>
       <div class="rnav"><button data-rd="prev" aria-label="이전 쪽지">‹</button><span id="rc"></span><button data-rd="next" aria-label="다음 쪽지">›</button></div>`;
     document.body.appendChild(rd); document.body.classList.add("lock");
     requestAnimationFrame(() => rd.classList.add("on"));
@@ -123,7 +123,7 @@
   function unseal(env) {
     if (env.classList.contains("opening")) return;
     env.classList.add("opening"); const tap = $("#tap"); if (tap) tap.textContent = "여는 중…";
-    setTimeout(() => openReader(0), reduce() ? 0 : 1900);
+    setTimeout(() => openReader(0), reduce() ? 0 : 2350);
   }
 
   document.addEventListener("click", (e) => {
