@@ -34,8 +34,10 @@
     const live = S.stats ? S.stats.total : "–";
     const big = esc(String(s.big).replace("__LIVE_TOTAL__", live));
     const max = s.parts ? Math.max(...s.parts.map((p) => p[1])) : 1;
-    const parts = s.parts ? `<div class="parts">${s.parts.map(([, v]) => `<div style="height:${(v / max) * 100}%">${v}</div>`).join("")}</div>
-      <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n]) => `<span style="flex:1">${esc(n)}</span>`).join("")}</div>` : "";
+    // parts: [이름, 전체, 운영진] — 운영진 수가 있으면 막대를 운영진(진하게)·아기사자(옅게)로 나눔
+    const parts = s.parts ? `<div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
+      <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
+      ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
