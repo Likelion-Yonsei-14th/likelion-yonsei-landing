@@ -1,7 +1,7 @@
 // 나의 한 장: 인스타 스토리처럼 사진 한 장 + 글 + 스티커를 꾸며 리캡 뒤에 이어 붙임
 // 사진은 9:16(1080x1920)으로 잘라 JPEG로 압축해 저장, 글·스티커는 위치(%)만 저장해 볼 때 선명하게 다시 그림
 (() => {
-  const { S, $, esc, post, toast, STICKERS } = App;
+  const { S, $, esc, post, toast } = App;
   const TONES = ["ink", "orange", "cream", "pink", "mint"];
   const STYLES = [["plain", "기본"], ["dark", "검정 상자"], ["light", "흰 상자"]];
   const OUT_W = 1080, OUT_H = 1920, MAX_LEN = 440000;
@@ -29,7 +29,7 @@
           ${ed.img ? `<img class="sc-img" id="scimg" src="${ed.img.src}" alt="" draggable="false">` : `<label class="sc-empty" for="pick"><b>＋</b>사진 고르기</label>`}
           <div class="sc-t s-${m.style}" id="sct" style="left:${m.tx}%;top:${m.ty}%;${m.text ? "" : "display:none"}"><span>${esc(m.text)}</span></div>
           <div class="sc-s" id="scs" style="left:${m.sx}%;top:${m.sy}%;${m.sticker ? "" : "display:none"}">${esc(m.sticker)}</div>
-        </div><p class="sc-hint">${ed.img ? "사진은 끌어서 위치를, 두 손가락이나 아래 막대로 크기를 맞춰요. " : ""}글과 스티커도 끌어서 옮길 수 있어요.</p></div>
+        </div><p class="sc-hint">${ed.img ? "사진은 끌어서 위치를, 두 손가락이나 아래 막대로 크기를 맞춰요. " : ""}글도 끌어서 옮길 수 있어요.</p></div>
         <div class="tools">
           <div class="trow"><label class="b2" for="pick">${ed.img ? "사진 바꾸기" : "사진 고르기"}</label>
             <input type="file" id="pick" accept="image/*" hidden>
@@ -38,7 +38,6 @@
           <label class="tl" for="txt">글 <small id="tc">${m.text.length}/80</small></label>
           <textarea id="txt" maxlength="80" rows="2" placeholder="예) 올해 커밋 312개, 내년엔 더 많이">${esc(m.text)}</textarea>
           <div class="trow">${STYLES.map(([k, n]) => `<button class="chip${m.style === k ? " done" : ""}" data-style="${k}">${n}</button>`).join("")}</div>
-          <div class="trow"><span class="tl">스티커</span><button class="stk${m.sticker ? "" : " on"}" data-stk="" aria-label="스티커 없음">✕</button>${STICKERS.map((s) => `<button class="stk${m.sticker === s ? " on" : ""}" data-stk="${s}">${s}</button>`).join("")}</div>
           <div class="foot">${ed.saved ? `<button class="b2 del" id="sdel">지우기</button>` : ""}<button class="b2 pri" id="ssave">저장하기</button></div>
         </div>
       </section>`;
@@ -51,7 +50,7 @@
       try {
         const j = await post("mystory", { code: S.code });
         if (j.story) {
-          Object.assign(ed.meta, j.story.meta); ed.saved = true;
+          Object.assign(ed.meta, j.story.meta, { sticker: "" }); ed.saved = true;
           if (j.story.img) await setImg(j.story.img, false);
         }
       } catch (err) { toast(err.message || "불러오지 못했어요."); }
@@ -126,7 +125,6 @@
       const t = $("#sct"); t.firstElementChild.textContent = m.text; t.style.display = m.text ? "" : "none";
     };
     document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { m.style = b.dataset.style; rerender(); }));
-    document.querySelectorAll("[data-stk]").forEach((b) => (b.onclick = () => { m.sticker = b.dataset.stk; rerender(); }));
     document.querySelectorAll("[data-tone]").forEach((b) => (b.onclick = () => { m.tone = b.dataset.tone; rerender(); }));
     $("#ssave").onclick = save;
     const del = $("#sdel"); if (del) del.onclick = remove;

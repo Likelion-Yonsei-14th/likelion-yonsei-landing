@@ -1,6 +1,6 @@
 // 쓰기: 필수 7명 카드 + '+'로 추가한 사람 + 편지지 에디터
 (() => {
-  const { S, $, esc, part, PARTS, PAPERS, STICKERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
+  const { S, $, esc, part, PARTS, PAPERS, REQUIRED, post, store, toast, openSheet, closeSheet } = App;
   const TILT = [-1.5, 1, -0.5, 1.5, -1, 0.6, -0.8];
   let draft = null;
 
@@ -52,10 +52,8 @@
     openSheet(`<h3>To. ${esc(to)}</h3>
       <p class="hint">${esc(part(to))} · 종무식 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
-      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea>
-        <span class="st" id="pst">${esc(draft.sticker)}</span><div class="count" id="cnt">${draft.body.length}/600</div></div>
+      <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
-      <div class="row"><span class="lb">스티커</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}</div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
       <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
@@ -95,7 +93,5 @@
     if (t) return editor(t.dataset.to);
     const p = e.target.closest("[data-paper]");
     if (p && draft) { draft.paper = p.dataset.paper; $("#pp").className = `paper p-${draft.paper}`; document.querySelectorAll("[data-paper]").forEach((x) => x.classList.toggle("on", x === p)); return; }
-    const k = e.target.closest("[data-stk]");
-    if (k && draft) { draft.sticker = k.dataset.stk; $("#pst").textContent = draft.sticker; document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x === k)); }
   });
 })();
