@@ -39,7 +39,7 @@
     const pm = s.merge ? " pm" : "";
     const parts = s.parts ? `<div class="pwrap${pm}"><div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
       <div class="parts plabels" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
-      ${s.merge ? `<div class="pone" aria-hidden="true"><b><svg viewBox="0 0 36 36" fill="currentColor">${(App.LOGO || []).map((d) => `<path d="${d}"/>`).join("")}</svg></b><span>멋쟁이사자들</span></div>` : ""}</div>
+      ${s.merge ? `<div class="pone" aria-hidden="true"><b><svg viewBox="0 0 36 36" fill="currentColor">${(App.LOGO || []).map((d) => `<path d="${d}"/>`).join("")}</svg></b><span>멋쟁이사자로 성장</span></div>` : ""}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     // miles: [[숫자, 이름, 설명]] — 이정표. 숫자만큼 칸이 차례로 켜짐
     let mi = 0;
