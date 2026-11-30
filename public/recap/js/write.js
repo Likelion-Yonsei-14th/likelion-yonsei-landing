@@ -40,7 +40,7 @@
     el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
       <p class="egg-b"><span class="sr">잠깐, </span><span>우리 15기에서도</span><br>볼 수 있죠?</p>
       <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
-      <button class="b2 pri" id="eggok">그럼요😍</button></div>`;
+      <button class="b2 pri" id="eggok">당연하죠!!😍</button></div>`;
     el.style.setProperty("--n", n);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
