@@ -72,9 +72,10 @@
   App.views.write = () => {
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
-    return `<div class="head"><div><h2>${esc(S.me)}님이 보낼 편지</h2>
-        <p class="lead" style="margin:0">필수 ${need}명을 다 쓰면 더 쓸 수 있어요.</p></div>
-      <div class="prog">${ring(done, need)}<div><b>${done}/${need}</b><span>${open ? "필수 완료! 🎉" : `필수 ${need - done}명 남았어요`}</span></div></div></div>
+    // 제목 옆 링 안에 진행 숫자: 한눈에 '몇 장 남았는지'
+    return `<div class="head wh"><div style="min-width:0"><h2>${esc(S.me)}님이 보낼 편지</h2>
+        <p class="lead" style="margin:0">${open ? "필수 완료! 🎉 이제 더 쓸 수 있어요." : `필수 ${need}명을 다 쓰면 더 쓸 수 있어요.`}</p></div>
+      <div class="pring" role="img" aria-label="필수 ${need}명 중 ${done}명 보냄">${ring(done, need)}<b>${done}<small>/${need}</small></b></div></div>
       <p class="sec">필수 ${need}명</p>
       <div class="grid">${S.assigned.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>
       <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
