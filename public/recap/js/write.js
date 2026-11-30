@@ -94,8 +94,7 @@
       <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
       <div class="grid">${S.extra.map((n, i) => card(n, i + 3, `${part(n)} · 내가 추가`, "쓰기", !S.sent[n])).join("")}
         ${open ? `<button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button>`
-          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>
-      <p class="sec" style="margin-top:40px"><button class="toggle" id="logout">다른 코드로 들어가기</button></p>`;
+          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>`;
   };
 
   function picker() {
