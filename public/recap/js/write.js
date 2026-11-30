@@ -28,12 +28,25 @@
     store.set(key, 1);
     const el = document.createElement("div");
     el.className = "egg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
-    el.innerHTML = `<div class="egg-in"><p class="egg-k">필수 ${S.assigned.length}명, 모두 전했어요</p>
+    // 봉투 6통: 실링 도장이 하나씩 찍히고 → 편지들이 팔랑이며 제각각 곡선을 그리다 저 멀리 날아감
+    const n = S.assigned.length || 6, cols = Math.min(3, n), R = (a) => (Math.random() * 2 - 1) * a;
+    const evs = Array.from({ length: n }, (_, k) => {
+      const col = k % cols, row = Math.floor(k / cols), side = col - (cols - 1) / 2;
+      const v = { x: side * 84, y: row * 64 - 32,
+        p1x: side * 70 + R(60), p1y: -60 + R(50), p2x: -side * 90 + R(140), p2y: -170 + R(70), p3x: R(260), r1: R(40), r2: R(160), r3: R(220) };
+      const st = Object.entries(v).map(([k2, val]) => `--${k2}:${k2.startsWith("r") ? val.toFixed(0) + "deg" : val.toFixed(0) + "px"}`).join(";");
+      return `<div class="ev" style="${st};--i:${k}"><div class="evw">
+        <svg viewBox="0 0 64 44" aria-hidden="true"><rect x="1" y="1" width="62" height="42" rx="4" fill="#fbf3df"/>
+        <path d="M2 3 L32 27 L62 3" fill="#efe3cf" stroke="#dccbaa" stroke-width="1.2"/>
+        <g class="sl"><circle cx="32" cy="27" r="7.5" fill="#e8640a"/><circle cx="32" cy="27" r="5" fill="none" stroke="#8c3600" stroke-opacity=".5"/></g></svg></div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="egg-fly">${evs}</div><div class="egg-in"><p class="egg-k">필수 ${S.assigned.length}명, 모두 전했어요</p>
       <p class="egg-b">우리,<br>15기에서도<br>볼 수 있죠?</p>
       <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
       <button class="b2 pri" id="eggok">그럼요 🦁</button></div>`;
+    el.style.setProperty("--n", n);
     document.body.appendChild(el); document.body.classList.add("lock");
-    requestAnimationFrame(() => { el.classList.add("on"); App.confetti && App.confetti(el); });
+    requestAnimationFrame(() => el.classList.add("on"));
     const close = () => { el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
     el.querySelector("#eggok").onclick = close; el.querySelector("#eggok").focus();
   }
