@@ -239,8 +239,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .pm .parts em,.pm .plabels span{animation:pmOut .35s 1.9s ease forwards}
 .pwrap.pm+.plegend{animation:pmOut .35s 1.9s ease forwards}
 .pone{position:absolute;left:0;right:0;top:28px;height:120px;display:grid;place-items:center;pointer-events:none}
-.pone b{font-size:clamp(44px,12vw,60px);font-weight:900;letter-spacing:-.04em;color:#ff7710;line-height:1;opacity:0;transform:scale(.85);animation:pmIn .5s 2.5s cubic-bezier(.3,1.4,.5,1) forwards}
+.pone b{display:block;width:clamp(56px,16vw,76px);height:clamp(56px,16vw,76px);color:#ff7710;line-height:0;opacity:0;transform:scale(.85);animation:pmIn .5s 2.5s cubic-bezier(.3,1.4,.5,1) forwards}
 .pone span{position:absolute;top:calc(100% + 8px);left:0;right:0;text-align:center;font-size:15px;font-weight:800;opacity:0;transform:translateY(6px);animation:pmIn .5s 2.6s ease forwards}
+.pone svg{width:100%;height:100%}
 @keyframes pmFill{to{height:0}}
 @keyframes pmFull{to{height:100%}}
 @keyframes pmGap{to{gap:0}}
@@ -407,13 +408,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=24b647a"></script>
-<script src="js/core.js?v=24b647a"></script>
-<script src="js/home.js?v=24b647a"></script>
-<script src="js/write.js?v=24b647a"></script>
-<script src="js/inbox.js?v=24b647a"></script>
-<script src="js/story.js?v=24b647a"></script>
-<script src="js/recap.js?v=24b647a"></script>
-<script src="js/main.js?v=24b647a"></script>
+<script src="config.js?v=c0fca96"></script>
+<script src="js/core.js?v=c0fca96"></script>
+<script src="js/home.js?v=c0fca96"></script>
+<script src="js/write.js?v=c0fca96"></script>
+<script src="js/inbox.js?v=c0fca96"></script>
+<script src="js/story.js?v=c0fca96"></script>
+<script src="js/recap.js?v=c0fca96"></script>
+<script src="js/main.js?v=c0fca96"></script>
 </body>
 </html>
