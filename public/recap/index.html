@@ -58,13 +58,14 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .stats div{display:flex;flex-direction:column}
 .stats b{font-size:34px;letter-spacing:-.02em;font-weight:800;line-height:1}
 .stats span{color:var(--dim);font-size:13px;margin-top:6px}
-.acts{display:grid;gap:10px;max-width:420px}
+.acts{display:grid;gap:10px}
+@media(min-width:900px){.acts{max-width:440px}}
 .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);background:var(--wall2);border-radius:14px;padding:16px 18px;font-weight:700;text-align:left;transition:transform .15s,border-color .15s}
 .btn small{display:block;font-weight:500;color:var(--dim);font-size:13px;margin-top:2px}
 .btn:hover{border-color:var(--or);transform:translateY(-1px)}
 .btn.main{background:var(--or);color:#1a0d00;border-color:var(--or)}
 .btn.main small{color:#5a2c00}
-.btn .arr{font-size:20px}
+.btn .arr{flex:none;width:28px;height:28px;display:grid;place-items:center}
 /* board */
 .board{position:relative;min-height:440px;border-radius:22px;background:radial-gradient(120% 90% at 30% 20%,#2a2622,#171514 70%);border:1px solid var(--line);overflow:hidden}
 .note{position:absolute;width:min(46%,230px);padding:18px 18px 14px;border-radius:4px;color:#2b2620;box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 24px -12px rgba(0,0,0,.6);font-family:"Nanum Pen Script",cursive;font-size:23px;line-height:1.18}
@@ -314,13 +315,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=86306f9"></script>
-<script src="js/core.js?v=86306f9"></script>
-<script src="js/home.js?v=86306f9"></script>
-<script src="js/write.js?v=86306f9"></script>
-<script src="js/inbox.js?v=86306f9"></script>
-<script src="js/story.js?v=86306f9"></script>
-<script src="js/recap.js?v=86306f9"></script>
-<script src="js/main.js?v=86306f9"></script>
+<script src="config.js?v=b80fbfe"></script>
+<script src="js/core.js?v=b80fbfe"></script>
+<script src="js/home.js?v=b80fbfe"></script>
+<script src="js/write.js?v=b80fbfe"></script>
+<script src="js/inbox.js?v=b80fbfe"></script>
+<script src="js/story.js?v=b80fbfe"></script>
+<script src="js/recap.js?v=b80fbfe"></script>
+<script src="js/main.js?v=b80fbfe"></script>
 </body>
 </html>
