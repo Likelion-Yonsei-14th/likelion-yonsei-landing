@@ -53,7 +53,7 @@
   }
 
   // 이스터에그: 필수가 덜 된 상태에서 마지막 한 장을 보내 다 채운 순간마다 (지웠다 다시 채워도 다시 나옴)
-  function egg() {
+  function egg(lastTo) {
     const el = document.createElement("div");
     el.className = "egg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     // 봉투 6통: 실링 도장이 하나씩 찍히고 → 편지들이 팔랑이며 제각각 곡선을 그리다 저 멀리 날아감
@@ -76,7 +76,10 @@
     setTimeout(() => swarm(el), 1150 + n * 60);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
-    const close = () => { el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
+    // QA: 설정한 계정은 연출을 보고 닫으면 방금 채운 필수 편지를 지워 다시 볼 수 있게 함
+    const reset = App.CFG.QA && App.CFG.QA_EGG_RESET === S.me ? lastTo : null;
+    const close = async () => {
+      if (reset) { try { await post("delete", { code: S.code, to: reset }); delete S.sent[reset]; App.render(); toast("QA: 연출을 다시 볼 수 있게 한 장을 지웠어요"); } catch {} } el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
     el.querySelector("#eggok").onclick = close; el.querySelector("#eggok").focus();
   }
 
@@ -148,7 +151,7 @@
         store.del(dkey(to)); App.onSheetClose = null;
         closeSheet(); App.render();
         const all = S.assigned.every((n) => S.sent[n]);
-        if (all && S.assigned.includes(to) && wasOpen === false) egg(); else toast(`${to}님에게 보냈어요 ✉`);
+        if (all && S.assigned.includes(to) && wasOpen === false) egg(to); else toast(`${to}님에게 보냈어요 ✉`);
       } catch (err) { $("#werr").textContent = err.message || "보내지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; b.textContent = "다시 보내기"; }
     };
     const d = $("#del");
