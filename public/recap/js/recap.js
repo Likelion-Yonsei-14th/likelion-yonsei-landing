@@ -53,7 +53,7 @@
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${esc(s.sub)}</div>` : ""}${parts}${miles}${cta}</div>`;
-    preload(); tick();
+    preload(); tick(); paint();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
     const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
   }
@@ -168,7 +168,14 @@
     st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
       ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load" role="status" aria-label="사진 불러오는 중"><div class="spin"></div></div>` : App.storyHTML(x.meta, img)}</div>`;
-    loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick();
+    loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick(); paint();
+  }
+  // 아이폰 사파리: 주소창·상태바 뒤로 보이는 바탕을 지금 장 색으로 맞춰 아래·위 경계선이 안 생기게
+  const meta = document.querySelector('meta[name="theme-color"]'), META0 = meta && meta.content;
+  function paint(off) {
+    const sl = !off && $("#story .slide"), bg = sl ? getComputedStyle(sl).backgroundColor : "";
+    document.documentElement.style.backgroundColor = bg; document.body.style.backgroundColor = bg;
+    if (meta) meta.content = bg || META0;
   }
   // 다음 장 사진을 미리 받아 두어 넘길 때 깜빡이지 않게
   const preload = () => { const n = list[i + 1]; if (n && n.img) new Image().src = n.img; if (n && n.story) loadImg(n.story); };
@@ -189,7 +196,7 @@
     };
   };
   App.stopStory = (goHome) => {
-    clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on");
+    clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
     if (goHome) location.hash = "home";
     // 사파리에서 주소창을 접으려고 뒤 화면을 스크롤해 둔 상태로 끝나도 홈은 맨 위부터 보이게
     requestAnimationFrame(() => window.scrollTo(0, 0));
