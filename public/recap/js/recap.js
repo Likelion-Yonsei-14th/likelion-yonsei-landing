@@ -39,7 +39,7 @@
       <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">리캡 만들기</button></div>` : "";
+      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>

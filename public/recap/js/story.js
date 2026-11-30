@@ -22,7 +22,7 @@
   App.views.mine = () => {
     if (!ed) return `<p class="lead">불러오는 중이에요…</p>`;
     const m = ed.meta;
-    return `<div class="head"><div><h2>리캡 만들기</h2>
+    return `<div class="head"><div><h2>나만의 리캡 만들기</h2>
         <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 종무식 날 14기 리캡에 부원들의 한 장이 이어서 나와요.</p></div></div>
       <section class="mine">
         <div class="sc-wrap"><div class="sc edit t-${m.tone}" id="sc">
