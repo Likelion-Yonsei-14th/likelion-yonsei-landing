@@ -102,7 +102,7 @@
     const N = 180;
     const env = Array.from({ length: N }, () => {
       const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
-      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.75, w: 20 + z * 44, vy: (0.0024 + z * 0.0018 + Math.random() * 0.0010) * H,
+      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.75, w: 20 + z * 44, vy: (0.0024 + z * 0.0018 + Math.random() * 0.0010) * H * 1.2,
         vx: (Math.random() - .5) * 0.5, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .02, sw: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28, z };
     }).sort((a, b) => a.z - b.z);
     const draw = (e) => {
