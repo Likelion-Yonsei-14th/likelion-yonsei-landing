@@ -53,7 +53,7 @@
   }
 
   // 이스터에그: 필수가 덜 된 상태에서 마지막 한 장을 보내 다 채운 순간마다 (지웠다 다시 채워도 다시 나옴)
-  function egg() {
+  function egg(lastTo) {
     const el = document.createElement("div");
     el.className = "egg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     // 봉투 6통: 실링 도장이 하나씩 찍히고 → 편지들이 팔랑이며 제각각 곡선을 그리다 저 멀리 날아감
@@ -76,14 +76,17 @@
     setTimeout(() => swarm(el), 1150 + n * 60);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
-    const close = () => { el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
+    // QA: 설정한 계정은 연출을 보고 닫으면 방금 채운 필수 편지를 지워 다시 볼 수 있게 함
+    const reset = App.CFG.QA && App.CFG.QA_EGG_RESET === S.me ? lastTo : null;
+    const close = async () => {
+      if (reset) { try { await post("delete", { code: S.code, to: reset }); delete S.sent[reset]; App.render(); toast("QA: 연출을 다시 볼 수 있게 한 장을 지웠어요"); } catch {} } el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
     el.querySelector("#eggok").onclick = close; el.querySelector("#eggok").focus();
   }
 
   App.views.write = () => {
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
-    return `<div class="head"><div><h2>${esc(S.me)}님의 롤링페이퍼</h2>
+    return `<div class="head"><div><h2>${esc(S.me)}님이 보낼 편지</h2>
         <p class="lead" style="margin:0">필수 ${need}명을 다 쓰면 더 쓰고 싶은 사람에게도 쓸 수 있어요.</p></div>
       <div class="prog">${ring(done, need)}<div><b>${done}/${need}</b><span>${open ? "필수 완료! 🎉" : `필수 ${need - done}명 남았어요`}</span></div></div></div>
       <p class="sec">필수 ${need}명</p>
@@ -91,8 +94,7 @@
       <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
       <div class="grid">${S.extra.map((n, i) => card(n, i + 3, `${part(n)} · 내가 추가`, "쓰기", !S.sent[n])).join("")}
         ${open ? `<button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button>`
-          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>
-      <p class="sec" style="margin-top:40px"><button class="toggle" id="logout">다른 코드로 들어가기</button></p>`;
+          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>`;
   };
 
   function picker() {
@@ -148,7 +150,7 @@
         store.del(dkey(to)); App.onSheetClose = null;
         closeSheet(); App.render();
         const all = S.assigned.every((n) => S.sent[n]);
-        if (all && S.assigned.includes(to) && wasOpen === false) egg(); else toast(`${to}님에게 보냈어요 ✉`);
+        if (all && S.assigned.includes(to) && wasOpen === false) egg(to); else toast(`${to}님에게 보냈어요 ✉`);
       } catch (err) { $("#werr").textContent = err.message || "보내지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; b.textContent = "다시 보내기"; }
     };
     const d = $("#del");

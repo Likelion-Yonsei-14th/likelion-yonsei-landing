@@ -62,12 +62,12 @@
         <p class="lead">우리의 마지막 날 현장에서 열립니다. 조금만 기다려 주세요.</p>
         <div class="dd" id="dd"><div><b>${D}</b><span>일</span></div><div><b>${H}</b><span>시간</span></div><div><b>${M}</b><span>분</span></div></div>${peek}</div></section>`;
     }
-    if (!data.messages.length) return `<h2>${esc(data.name)}님의 롤링페이퍼</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
+    if (!data.messages.length) return `<h2>${esc(data.name)}님에게 온 편지</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
     if (!seen) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
         <p class="lead" id="tap">봉투를 눌러 열어 보세요</p>${peek}</section>`;
     const tilt = [-2, 1.5, -1, 2, -1.5, 1];
-    return `<div class="head"><div><h2>${esc(data.name)}님의 롤링페이퍼</h2>
+    return `<div class="head"><div><h2>${esc(data.name)}님에게 온 편지</h2>
         <p class="lead" style="margin:0">${n}명이 남긴 1년치 마음이에요. 쪽지를 누르면 크게 읽을 수 있어요.</p></div>
         ${peek ? `<div class="mini">${peek}</div>` : ""}</div>
       <div class="wall">${data.messages.map((m, i) =>
