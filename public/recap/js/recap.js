@@ -5,16 +5,16 @@
   let i = 0, timer = null, list = [];
   const imgs = {}; // 부원 스토리 사진 캐시 (이름 → data URL)
 
-  // 리캡 마지막 장 앞에 '부원들의 한 장'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
+  // 리캡 마지막 장 앞에 'RECAP'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
   async function build() {
     const base = S.recap.slice(), last = base[base.length - 1]?.cta ? base.pop() : null;
-    let extra = [{ tone: "ink", kicker: "부원들의 한 장", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true }];
+    let extra = [{ tone: "ink", kicker: "RECAP", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true }];
     if (S.me) {
       try {
         const j = await post("stories", { code: S.code });
         if (!j.locked && j.stories.length) {
           const shuffled = j.stories.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-          extra = [{ tone: "orange", kicker: "부원들의 한 장", big: `${shuffled.length}명이\n남긴 14기`, sub: "한 장씩 넘겨 보세요." }, ...shuffled.map((st) => ({ story: st }))];
+          extra = [{ tone: "orange", kicker: "RECAP", big: `${shuffled.length}명이\n남긴 14기`, sub: "한 장씩 넘겨 보세요." }, ...shuffled.map((st) => ({ story: st }))];
         } else if (j.locked) extra[0].big = `${j.count}명이\n한 장씩 꾸몄어요`;
       } catch {}
     }

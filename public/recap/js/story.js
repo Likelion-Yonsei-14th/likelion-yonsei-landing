@@ -23,7 +23,7 @@
     if (!ed) return `<p class="lead">불러오는 중이에요…</p>`;
     const m = ed.meta;
     return `<div class="head"><div><h2>나만의 리캡 만들기</h2>
-        <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날 14기 리캡에 부원들의 한 장이 이어서 나와요.</p></div></div>
+        <p class="lead" style="margin:0">사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날, 14기 리캡 끝에 모두의 RECAP이 이어서 나와요.</p></div></div>
       <section class="mine">
         <div class="sc-wrap"><div class="sc edit t-${m.tone}" id="sc">
           ${ed.img ? `<img class="sc-img" id="scimg" src="${ed.img.src}" alt="" draggable="false">` : `<label class="sc-empty" for="pick"><b>＋</b>사진 고르기</label>`}
