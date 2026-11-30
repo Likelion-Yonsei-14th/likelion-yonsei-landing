@@ -10,14 +10,14 @@
   App.storyHTML = (meta, img) => {
     const m = meta || {};
     return `<div class="sc t-${esc(m.tone || "ink")}">${img ? `<img class="sc-img" src="${esc(img)}" alt="">` : ""}
-      ${m.text ? `<div class="sc-t s-${esc(m.style || "plain")}" style="left:${+m.tx}%;top:${+m.ty}%"><span>${esc(m.text)}</span></div>` : ""}
+      ${m.text ? `<div class="sc-t s-${esc(m.style || "plain")}" style="left:${+m.tx}%;top:${+m.ty}%;--fs:${+(m.size || 1)}"><span>${esc(m.text)}</span></div>` : ""}
       ${m.sticker ? `<div class="sc-s" style="left:${+m.sx}%;top:${+m.sy}%">${esc(m.sticker)}</div>` : ""}</div>`;
   };
 
   /* ---------- 편집기 상태 ---------- */
   let ed = null; // { img, iw, ih, zoom, ox, oy, fresh, meta, saved }
   const blank = () => ({ img: null, iw: 0, ih: 0, zoom: 1, ox: 0, oy: 0, fresh: false, saved: false,
-    meta: { text: "", style: "plain", tx: 50, ty: 72, sticker: "", sx: 76, sy: 22, tone: "ink" } });
+    meta: { text: "", style: "plain", size: 1, tx: 50, ty: 72, sticker: "", sx: 76, sy: 22, tone: "ink" } });
 
   App.views.mine = () => {
     if (!ed) return `<p class="lead">불러오는 중이에요…</p>`;
@@ -27,9 +27,9 @@
       <section class="mine">
         <div class="sc-wrap"><div class="sc edit t-${m.tone}" id="sc">
           ${ed.img ? `<img class="sc-img" id="scimg" src="${ed.img.src}" alt="" draggable="false">` : `<label class="sc-empty" for="pick"><b>＋</b>사진 고르기</label>`}
-          <div class="sc-t s-${m.style}" id="sct" style="left:${m.tx}%;top:${m.ty}%;${m.text ? "" : "display:none"}"><span>${esc(m.text)}</span></div>
+          <div class="sc-t s-${m.style}" id="sct" style="left:${m.tx}%;top:${m.ty}%;--fs:${m.size || 1};${m.text ? "" : "display:none"}"><span>${esc(m.text)}</span></div>
           <div class="sc-s" id="scs" style="left:${m.sx}%;top:${m.sy}%;${m.sticker ? "" : "display:none"}">${esc(m.sticker)}</div>
-        </div><p class="sc-hint">${ed.img ? "사진은 끌어서 위치를, 두 손가락이나 아래 막대로 크기를 맞춰요. " : ""}글도 끌어서 옮길 수 있어요.</p></div>
+        </div><p class="sc-hint">${ed.img ? "사진은 끌어서 위치를, 두 손가락이나 아래 막대로 크기를 맞춰요. " : ""}글도 끌어서 옮기고, 아래 막대로 글자 크기를 바꿀 수 있어요.</p></div>
         <div class="tools">
           <div class="trow"><label class="b2" for="pick">${ed.img ? "사진 바꾸기" : "사진 고르기"}</label>
             <input type="file" id="pick" accept="image/*" hidden>
@@ -37,6 +37,7 @@
           ${ed.img ? `<label class="tl">크기<input type="range" id="zoom" min="1" max="3" step="0.01" value="${ed.zoom}"></label>` : `<div class="trow"><span class="tl">배경</span>${TONES.map((t) => `<button class="sw t-${t}${m.tone === t ? " on" : ""}" data-tone="${t}" aria-label="${t} 배경"></button>`).join("")}</div>`}
           <label class="tl" for="txt">글 <small id="tc">${m.text.length}/80</small></label>
           <textarea id="txt" maxlength="80" rows="2" placeholder="예) 올해 커밋 312개, 내년엔 더 많이">${esc(m.text)}</textarea>
+          <label class="tl">글자 크기<input type="range" id="fsz" min="0.6" max="1.8" step="0.05" value="${m.size || 1}"></label>
           <div class="trow">${STYLES.map(([k, n]) => `<button class="chip${m.style === k ? " done" : ""}" data-style="${k}">${n}</button>`).join("")}</div>
           <div class="foot">${ed.saved ? `<button class="b2 del" id="sdel">지우기</button>` : ""}<button class="b2 pri" id="ssave">저장하기</button></div>
         </div>
@@ -124,6 +125,7 @@
       m.text = txt.value; $("#tc").textContent = `${m.text.length}/80`;
       const t = $("#sct"); t.firstElementChild.textContent = m.text; t.style.display = m.text ? "" : "none";
     };
+    const fsz = $("#fsz"); fsz.oninput = () => { m.size = +fsz.value; $("#sct").style.setProperty("--fs", m.size); };
     document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { m.style = b.dataset.style; rerender(); }));
     document.querySelectorAll("[data-tone]").forEach((b) => (b.onclick = () => { m.tone = b.dataset.tone; rerender(); }));
     $("#ssave").onclick = save;
