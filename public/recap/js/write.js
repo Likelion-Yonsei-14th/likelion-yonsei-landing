@@ -11,10 +11,28 @@
   // 임시저장: 받는 사람별로 기기에 저장해 두고, 보내면 지움
   const dkey = (to) => `draft:${S.code}:${to}`;
   const saveDraft = (to) => { if (draft && draft.body.trim()) store.set(dkey(to), draft); else store.del(dkey(to)); };
+  // 보낸 편지엔 우표 + 소인. 우표 테두리는 구멍(천공)을 mask로 뚫고, 가운데 멋사 로고
+  let sid = 0;
+  const stamp = () => {
+    const id = "pf" + sid++, holes = [];
+    for (let k = 0; k <= 8; k++) { const x = 2 + k * 5; holes.push(`<circle cx="${x}" cy="0" r="1.6"/><circle cx="${x}" cy="52" r="1.6"/>`); }
+    for (let k = 0; k <= 10; k++) { const y = 1 + k * 5; holes.push(`<circle cx="0" cy="${y}" r="1.6"/><circle cx="42" cy="${y}" r="1.6"/>`); }
+    const logo = (App.LOGO || []).map((d) => `<path d="${d}"/>`).join("");
+    return `<span class="stamp" role="img" aria-label="보냄"><svg viewBox="-2 -2 46 56" aria-hidden="true">
+      <defs><mask id="${id}"><rect x="0" y="0" width="42" height="52" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask></defs>
+      <g mask="url(#${id})"><rect x="0" y="0" width="42" height="52" fill="#fffaf0"/></g>
+      <rect x="4.5" y="4.5" width="33" height="34" rx="1.5" fill="#ff7710"/>
+      <g transform="translate(9.5 8.5) scale(.64)" fill="#fffaf0">${logo}</g>
+      <text x="21" y="47.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#2b2620" letter-spacing=".3">LIKELION 14</text></svg>
+      <svg class="pmk" viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke="#b8361a" stroke-width="1.6" opacity=".78">
+        <circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="11.5" stroke-width=".8"/>
+        <path d="M36 12 q4 -3 8 0 t8 0 t8 0 M36 20 q4 -3 8 0 t8 0 t8 0 M36 28 q4 -3 8 0 t8 0 t8 0"/></g>
+        <text x="20" y="23.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b8361a" opacity=".85">보냄</text></svg></span>`;
+  };
   const card = (n, i, sub, tag, removable) =>
     `<button class="card ${PARTS[part(n)] || "p-cream"} ${S.sent[n] ? "done" : ""}" data-to="${esc(n)}" style="--r:${TILT[i % 7]}deg">
       <span><span class="nm">${esc(n)}</span><br><span class="pt">${esc(sub)}</span></span>
-      <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
+      <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${S.sent[n] ? stamp() : ""}${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
 
   const firstGrapheme = (v) => {
     if (!v) return "";
