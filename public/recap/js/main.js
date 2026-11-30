@@ -29,6 +29,8 @@
 
   (async () => {
     $("#demo").hidden = !App.DEMO;
+    $("#qa").hidden = !App.CFG.QA;
+    if (App.CFG.QA) document.title = "[QA] " + document.title;
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
     if (S.code && !S.me) { try { await App.login(S.code); } catch { App.logout(); } }
     App.render();
