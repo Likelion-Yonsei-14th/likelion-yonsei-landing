@@ -43,7 +43,7 @@
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
-      <button class="pz" aria-label="일시정지">❚❚</button><button class="x" aria-label="리캡 닫기">×</button>
+      <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
     preload(); tick();
   }
@@ -72,12 +72,12 @@
   }
   function syncPause() {
     const b = $("#story .pz"); if (!b) return;
-    b.textContent = paused ? "▶" : "❚❚"; b.setAttribute("aria-label", paused ? "다시 재생" : "일시정지");
+    b.classList.toggle("on", paused); b.setAttribute("aria-label", paused ? "다시 재생" : "일시정지");
   }
   function drawStory(st, x) {
     const img = imgs[x.name];
     st.className = "story on t-ink";
-    st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지">❚❚</button><button class="x" aria-label="리캡 닫기">×</button>
+    st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
       ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load">사진 불러오는 중…</div>` : App.storyHTML(x.meta, img)}</div>`;
     loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick();
