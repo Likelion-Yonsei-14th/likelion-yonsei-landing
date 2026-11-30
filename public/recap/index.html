@@ -16,6 +16,8 @@
 <meta name="theme-color" content="#151413">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%81%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, tender + playful: a club's year-end goodbye
@@ -46,10 +48,10 @@ nav .logo{font-weight:800;letter-spacing:-.02em;margin-right:auto;display:flex;a
 nav .logo b{color:var(--or)}
 nav a{color:var(--dim);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px}
 nav a.on{color:var(--ink);background:var(--wall2)}
-h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;font-weight:900}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px;font-weight:900}
 h1 em{font-style:normal;color:var(--or)}
 h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
-.lead{color:var(--dim);font-size:17px;max-width:34em;margin:0 0 26px}
+.lead{color:var(--dim);font-size:17px;line-height:1.6;max-width:34em;margin:0 0 26px}
 .home{display:grid;gap:36px;align-items:center}
 @media(min-width:900px){.home{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 28px}
@@ -159,7 +161,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .parts div{flex:1;background:#1a0d00;border-radius:8px 8px 0 0;color:#ff7710;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:800;font-size:22px}
 .parts span{display:block;text-align:center;font-size:13px;font-weight:600;margin-top:6px}
 .leo{position:absolute;right:max(6vw,16px);bottom:max(6vw,24px);width:clamp(90px,16vw,190px);opacity:.9}
-@media(max-width:600px){.board{min-height:400px}.note{font-size:17px;width:45%;padding:14px 12px 10px}.note .who{font-size:16px}.wall{columns:1}
+@media(max-width:600px){.board{min-height:430px}.note{font-size:19px;line-height:1.25;width:46%;padding:14px 12px 10px}.note .who{font-size:17px;margin-top:6px}.wall{columns:1}
   .sample{bottom:8px;right:12px;left:auto}
   nav{flex-wrap:nowrap;gap:2px;margin-bottom:20px}nav .logo span{display:none}nav a{padding:7px 9px;font-size:13px;white-space:nowrap}
   .veil{align-items:flex-end;padding:0}.sheet{border-radius:20px 20px 0 0;max-height:92dvh;padding-bottom:max(22px,env(safe-area-inset-bottom))}
@@ -206,10 +208,10 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .reader.on{opacity:1}
 .stage{display:grid;width:min(540px,100%);align-self:center}
 .stage>.lt{grid-area:1/1}
-.lt{position:relative;margin:0;min-height:min(56vh,440px);max-height:70vh;overflow:auto;display:flex;flex-direction:column;padding:40px 34px 24px;border-radius:6px;color:#2b2620;box-shadow:0 30px 60px -20px rgba(0,0,0,.65),0 2px 0 rgba(0,0,0,.15);background-image:linear-gradient(transparent 0 calc(100% - 1px),rgba(43,38,32,.07) 0);background-size:100% 1.35em;background-attachment:local}
+.lt{position:relative;margin:0;min-height:min(56vh,440px);max-height:70vh;overflow:auto;display:flex;flex-direction:column;padding:40px 34px 24px;border-radius:6px;color:#2b2620;box-shadow:0 30px 60px -20px rgba(0,0,0,.65),0 2px 0 rgba(0,0,0,.15)}
 .lt::before{content:"";position:absolute;top:-8px;left:50%;width:84px;height:22px;margin-left:-42px;background:rgba(255,255,255,.45);transform:rotate(-2deg)}
-.lt p{margin:0;flex:1;font-family:"Nanum Pen Script",cursive;font-size:clamp(27px,4.6vw,34px);line-height:1.35;white-space:pre-wrap}
-.lt footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:22px;font-family:"Nanum Pen Script",cursive;font-size:24px;opacity:.8}
+.lt p{margin:0;flex:1;font-family:"Nanum Pen Script",cursive;font-size:clamp(30px,4.6vw,35px);line-height:1.5;white-space:pre-wrap;background-image:linear-gradient(transparent calc(100% - 1px),rgba(43,38,32,.12) 0);background-size:100% 1.5em;background-position:0 -.12em}
+.lt footer{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px;font-family:"Nanum Pen Script",cursive;font-size:26px;opacity:.8}
 .lt .st{font-size:26px;font-family:system-ui}
 .reader.on .stage>.lt:only-child{animation:rise .6s cubic-bezier(.22,.8,.24,1)}
 @keyframes rise{from{transform:translateY(40px) scale(.96);opacity:0}}
@@ -226,7 +228,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .rnav button[disabled]{opacity:.25;cursor:default}
 .rnav button.end{width:auto;padding:0 22px;border-radius:999px;font-size:15px;font-weight:700;background:var(--or);border-color:var(--or);color:#1a0d00}
 .rx{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:none;background:none;font-size:22px;color:var(--dim)}
-@media(max-width:600px){.lt{padding:34px 24px 20px;min-height:58vh}.rnav{gap:12px}}
+@media(max-width:600px){.lt{padding:34px 22px 18px;min-height:58vh}.rnav{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}
   *{animation:none!important}}
 </style>
@@ -246,12 +248,12 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=81bae70"></script>
-<script src="js/core.js?v=81bae70"></script>
-<script src="js/home.js?v=81bae70"></script>
-<script src="js/write.js?v=81bae70"></script>
-<script src="js/inbox.js?v=81bae70"></script>
-<script src="js/recap.js?v=81bae70"></script>
-<script src="js/main.js?v=81bae70"></script>
+<script src="config.js?v=3fb9221"></script>
+<script src="js/core.js?v=3fb9221"></script>
+<script src="js/home.js?v=3fb9221"></script>
+<script src="js/write.js?v=3fb9221"></script>
+<script src="js/inbox.js?v=3fb9221"></script>
+<script src="js/recap.js?v=3fb9221"></script>
+<script src="js/main.js?v=3fb9221"></script>
 </body>
 </html>
