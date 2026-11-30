@@ -205,6 +205,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .slide.ph{isolation:isolate}
 .slide.ph .k,.slide.ph .sb{opacity:.92}
 .slide .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.slide[data-fx="2"] .fx{z-index:0}
+.slide[data-fx="2"]>*:not(.fx){position:relative;z-index:1}
 .slide .k{font-size:clamp(15px,2vw,20px);font-weight:700;opacity:.75;margin-bottom:14px}
 .slide .bg{font-size:clamp(44px,9vw,110px);line-height:1;letter-spacing:-.04em;font-weight:900;white-space:pre-line;margin:0}
 .slide .sb{font-size:clamp(16px,2.2vw,22px);margin-top:22px;max-width:30em;white-space:pre-line;opacity:.85}
@@ -281,8 +283,10 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .egg.on{opacity:1}
 .egg .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .egg-in{position:relative;z-index:1;max-width:420px;width:100%}
-.egg-k{color:var(--or2);font-weight:700;font-size:15px;margin:0 0 14px}
-.egg-b{font-size:clamp(44px,12vw,72px);line-height:1.08;letter-spacing:-.04em;font-weight:900;margin:0 0 18px}
+.egg-k{color:var(--or2);font-weight:700;font-size:15px;margin:0 0 16px}
+.egg-s.egg-top{margin:0 0 26px;font-size:15px}
+#eggok{display:block;margin:0 auto;padding:14px 34px;font-size:16px}
+.egg-b{font-size:clamp(40px,11vw,68px);line-height:1.1;letter-spacing:-.04em;font-weight:900;margin:0 0 30px}
 .egg-s{color:var(--dim);font-size:16px;line-height:1.6;margin:0 0 28px}
 /* six sealed letters: stamped one by one, then they flutter off like flying letters, swooping and receding into the distance */
 .egg-fly{position:absolute;left:50%;top:40%;width:0;height:0;perspective:650px;transform-style:preserve-3d;pointer-events:none}
@@ -351,13 +355,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=867b63e"></script>
-<script src="js/core.js?v=867b63e"></script>
-<script src="js/home.js?v=867b63e"></script>
-<script src="js/write.js?v=867b63e"></script>
-<script src="js/inbox.js?v=867b63e"></script>
-<script src="js/story.js?v=867b63e"></script>
-<script src="js/recap.js?v=867b63e"></script>
-<script src="js/main.js?v=867b63e"></script>
+<script src="config.js?v=ff9f620"></script>
+<script src="js/core.js?v=ff9f620"></script>
+<script src="js/home.js?v=ff9f620"></script>
+<script src="js/write.js?v=ff9f620"></script>
+<script src="js/inbox.js?v=ff9f620"></script>
+<script src="js/story.js?v=ff9f620"></script>
+<script src="js/recap.js?v=ff9f620"></script>
+<script src="js/main.js?v=ff9f620"></script>
 </body>
 </html>

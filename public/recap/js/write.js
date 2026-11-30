@@ -21,37 +21,6 @@
     try { return [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(v)][0].segment; } catch { return [...v][0]; }
   };
 
-  // 봉투 100통이 화면 아래에서 촤라라락 솟구쳐 위로 빠져나감 (캔버스, 모션 줄이기면 생략)
-  function swarm(host) {
-    if (!host.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
-    const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
-    c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
-    const env = Array.from({ length: 100 }, (_, i) => {
-      const z = Math.random();               // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
-      return { x: Math.random() * W, y: H + 30 + Math.random() * H * 0.9, w: 22 + z * 46, vy: 7 + z * 11 + Math.random() * 4,
-        vx: (Math.random() - .5) * 2.4, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .08, ph: Math.random() * 6.28, z };
-    }).sort((a, b) => a.z - b.z);
-    const draw = (e) => {
-      const w = e.w, h = w * 0.68, flap = Math.abs(Math.sin(e.ph));   // 팔랑임: 세로로 접혔다 펴짐
-      g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(1, 0.35 + 0.65 * flap); g.globalAlpha = 0.45 + e.z * 0.55;
-      g.fillStyle = "#fbf3df"; g.fillRect(-w / 2, -h / 2, w, h);
-      g.strokeStyle = "#dccbaa"; g.lineWidth = 1; g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(0, h * 0.08); g.lineTo(w / 2, -h / 2); g.stroke();
-      g.fillStyle = "#e8640a"; g.beginPath(); g.arc(0, h * 0.08, w * 0.1, 0, 6.29); g.fill();
-      g.restore();
-    };
-    let f = 0;
-    const step = () => {
-      g.clearRect(0, 0, W, H); f++; let live = 0;
-      for (const e of env) {
-        e.y -= e.vy; e.x += e.vx + Math.sin((f + e.ph * 20) / 14) * 1.2; e.rot += e.vr; e.ph += 0.35 + e.z * 0.2;
-        if (e.y < -80) continue; live++; draw(e);
-      }
-      if (live && f < 400 && host.isConnected) requestAnimationFrame(step); else c.remove();
-    };
-    requestAnimationFrame(step);
-  }
-
   // 이스터에그: 필수가 덜 된 상태에서 마지막 한 장을 보내 다 채운 순간마다 (지웠다 다시 채워도 다시 나옴)
   function egg(lastTo) {
     const el = document.createElement("div");
@@ -68,12 +37,10 @@
         <path d="M2 3 L32 27 L62 3" fill="#efe3cf" stroke="#dccbaa" stroke-width="1.2"/>
         <g class="sl"><circle cx="32" cy="27" r="7.5" fill="#e8640a"/><circle cx="32" cy="27" r="5" fill="none" stroke="#8c3600" stroke-opacity=".5"/></g></svg></div></div>`;
     }).join("");
-    el.innerHTML = `<div class="egg-fly">${evs}</div><div class="egg-in"><p class="egg-k">필수 ${S.assigned.length}명, 모두 전했어요</p>
-      <p class="egg-b">우리,<br>15기에서도<br>볼 수 있죠?</p>
-      <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
-      <button class="b2 pri" id="eggok">그럼요 🦁</button></div>`;
+    el.innerHTML = `<div class="egg-fly">${evs}</div><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
+      <p class="egg-b">잠깐,<br>우리 15기에서도<br>볼 수 있죠?</p>
+      <button class="b2 pri" id="eggok">그럼요😍</button></div>`;
     el.style.setProperty("--n", n);
-    setTimeout(() => swarm(el), 1150 + n * 60);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
     // QA: 설정한 계정은 연출을 보고 닫으면 방금 채운 필수 편지를 지워 다시 볼 수 있게 함
