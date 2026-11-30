@@ -86,14 +86,14 @@
 
   App.confetti = confetti;
 
-  // 봉투 150통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
+  // 봉투 180통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
   function swarm(host) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     cancelAnimationFrame(fx);
     const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
     const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
-    const N = 150;
+    const N = 180;
     const env = Array.from({ length: N }, () => {
       const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
       return { x: Math.random() * W, y: -60 - Math.random() * H * 0.75, w: 20 + z * 44, vy: (0.0024 + z * 0.0018 + Math.random() * 0.0010) * H,
