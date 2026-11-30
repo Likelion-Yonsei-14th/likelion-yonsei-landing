@@ -80,7 +80,8 @@
   }
 
   function editor(to) {
-    const cur = S.sent[to] || { body: "", paper: "cream", sticker: "🦁", anonymous: false };
+    // 새 편지는 편지지 색을 매번 랜덤으로
+    const cur = S.sent[to] || { body: "", paper: PAPERS[Math.floor(Math.random() * PAPERS.length)], sticker: "🦁", anonymous: false };
     const saved = store.get(dkey(to));
     const restored = saved && saved.body && saved.body !== cur.body;
     draft = restored ? { ...cur, ...saved } : { ...cur };
@@ -89,7 +90,7 @@
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
       <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div><span class="st" id="pst">${esc(draft.sticker)}</span></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
-      <div class="row"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
+      <div class="row emo"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
         <input class="stk-in${STICKERS.includes(draft.sticker) ? "" : " on"}" id="stkin" maxlength="16" placeholder="직접" aria-label="이모지 직접 입력" value="${STICKERS.includes(draft.sticker) ? "" : esc(draft.sticker)}"></div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
