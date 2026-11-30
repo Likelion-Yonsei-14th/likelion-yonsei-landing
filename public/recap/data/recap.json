@@ -64,20 +64,20 @@
    "tone": "pink",
    "kicker": "그리고",
    "big": "대상, CHAK 🏆",
-   "sub": "10주 동안 433,500원.\n14기가 만든 서비스가 신촌에서 제일 많이 벌었어요."
+   "sub": "10주 동안 433,500원.\n김예린 · 오은성 · 류다은 · 문지호 · 이정준 · 조민준"
   },
   {
    "tone": "cream",
    "kicker": "지금 이 순간까지",
-   "big": "__LIVE_TOTAL__개의 마음",
+   "big": "__LIVE_TOTAL__개의 🧡",
    "sub": "서로에게 쓴 롤링페이퍼가 쌓이고 있어요.\n종무식 날 현장에서 열립니다.",
    "live": true
   },
   {
    "tone": "ink",
-   "kicker": "14기의 마지막 페이지",
-   "big": "고마웠어요,\n사자들",
-   "sub": "15기에서도, 그 다음에서도 만나요.",
+   "kicker": "Last Growl",
+   "big": "YOU ARE\nTHE BEST",
+   "sub": "이제 마지막이에요.\n14기 안녕",
    "cta": true
   }
  ]
