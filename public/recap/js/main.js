@@ -1,7 +1,7 @@
 // 라우터와 부팅. 화면은 #home #write #inbox #recap
 (() => {
   const { $, S } = App;
-  const NEED_LOGIN = ["write", "inbox"];
+  const NEED_LOGIN = ["write", "inbox", "mine"];
 
   App.render = () => {
     const v = location.hash.replace("#", "") || "home";
@@ -20,7 +20,7 @@
     if (e.target.closest("[data-close]")) { App.closeSheet(); return; }
     // 바깥(어두운 영역) 탭: 쓰는 중인 편지는 실수로 닫히지 않게 무시
     if (e.target.id === "veil") { if (!$("#sheet").dataset.guard) App.closeSheet(); return; }
-    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); location.hash = "home"; App.render(); }
+    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); App.resetMine && App.resetMine(); location.hash = "home"; App.render(); }
   });
   window.addEventListener("hashchange", App.render);
   document.addEventListener("keydown", (e) => {

@@ -129,6 +129,16 @@ window.App = (() => {
       }
       if (action === "delete") { const i = d.sent.findIndex((m) => m.to === p.to); if (i >= 0) { d.sent.splice(i, 1); d.total--; } return { ok: true }; }
       if (action === "inbox") return d.revealed ? { locked: false, name: "우태호", count: d.inbox.length, messages: d.inbox } : { locked: true, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
+      if (action === "mystory") return { story: d.story ? { name: "우태호", part: "백엔드", ...d.story } : null };
+      if (action === "savestory") { d.story = { meta: p.meta, img: p.img }; return { ok: true }; }
+      if (action === "delstory") { d.story = null; return { ok: true }; }
+      if (action === "stories") {
+        const all = [...(d.story ? [{ name: "우태호", part: "백엔드", meta: d.story.meta }] : []),
+          { name: "이윤서", part: "기획/디자인", meta: { text: "포스터만 47장 만든 해", style: "dark", tx: 50, ty: 78, sticker: "💛", sx: 78, sy: 20, tone: "pink" } },
+          { name: "임기주", part: "프론트엔드", meta: { text: "대동제 전날 밤 새벽 4시", style: "plain", tx: 50, ty: 50, sticker: "🌙", sx: 30, sy: 30, tone: "ink" } }];
+        return d.revealed ? { locked: false, stories: all } : { locked: true, count: all.length };
+      }
+      if (action === "storyimg") return { img: p.name === "우태호" && d.story ? d.story.img : "" };
       throw new Error("unknown");
     },
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
