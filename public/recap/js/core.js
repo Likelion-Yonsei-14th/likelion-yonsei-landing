@@ -66,7 +66,7 @@ window.App = (() => {
     store.set("extra", S.extra);
     return j;
   }
-  function logout() { store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
+  function logout() { if (S.me) store.del("opened:" + S.me); store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
 
   /* ---------- 로그인 시트 ---------- */
   // 시트(모달): 열릴 때 뒤 화면 스크롤 잠금, 포커스는 시트 안으로
