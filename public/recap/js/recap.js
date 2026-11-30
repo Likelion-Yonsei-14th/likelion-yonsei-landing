@@ -8,7 +8,7 @@
   // 리캡 마지막 장 앞에 '부원들의 한 장'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
   async function build() {
     const base = S.recap.slice(), last = base[base.length - 1]?.cta ? base.pop() : null;
-    let extra = [{ tone: "ink", kicker: "부원들의 한 장", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 종무식 날 이 자리에서 함께 열려요.", mine: true }];
+    let extra = [{ tone: "ink", kicker: "부원들의 한 장", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true }];
     if (S.me) {
       try {
         const j = await post("stories", { code: S.code });
