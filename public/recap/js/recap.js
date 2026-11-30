@@ -74,6 +74,7 @@
     burst(r.width * 0.12, 1, 0); burst(r.width * 0.88, -1, 8); burst(r.width * 0.5, (Math.random() > .5 ? 1 : -1) * .3, 22);
     let f = 0;
     const step = () => {
+      if (paused && host.isConnected) { fx = requestAnimationFrame(step); return; } // 일시정지: 그 장면 그대로 멈춤
       g.clearRect(0, 0, r.width, r.height); f++;
       let live = 0;
       for (const p of ps) {
@@ -119,6 +120,7 @@
     };
     let f = 0;
     const step = () => {
+      if (paused && host.isConnected) { fx = requestAnimationFrame(step); return; } // 일시정지: 그 장면 그대로 멈춤
       g.clearRect(0, 0, W, H); f++; let live = 0;
       for (const e of env) {
         // 컨페티처럼 살랑살랑: 느린 낙하 + 좌우 흔들림 + 천천히 뒤집힘
@@ -155,6 +157,7 @@
   function syncPause() {
     const b = $("#story .pz"); if (!b) return;
     b.classList.toggle("on", paused); b.setAttribute("aria-label", paused ? "다시 재생" : "일시정지");
+    $("#story").classList.toggle("paused", paused); // CSS 연출(이정표 칸, 등장 애니메이션 등)도 함께 멈춤
   }
   function drawStory(st, x) {
     const img = imgs[x.name];
