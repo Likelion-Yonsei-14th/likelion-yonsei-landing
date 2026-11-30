@@ -43,7 +43,7 @@
     return [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60];
   };
 
-  // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 모아 보기 벽)
+  // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 전체보기 벽)
   let seen = false;
   window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; data = null; } });
   document.addEventListener("click", (e) => {
@@ -79,13 +79,14 @@
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const letter = (i) => { const m = data.messages[i];
     return `<article class="lt p-${esc(m.paper)}"><p>${esc(m.body)}</p><footer><span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></footer></article>`; };
+  const CHL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', CHR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function openReader(i) {
     at = i;
     const rd = document.createElement("div");
     rd.className = "reader"; rd.id = "reader"; rd.setAttribute("role", "dialog"); rd.setAttribute("aria-modal", "true"); rd.setAttribute("aria-label", "롤링페이퍼 읽기");
     rd.innerHTML = `<button class="rx" data-rd="close" aria-label="닫기">✕</button>
       <div class="stage" id="stage">${letter(at).replace('class="lt ', 'class="lt first ')}</div>
-      <div class="rnav"><button data-rd="prev" aria-label="이전 쪽지">‹</button><span id="rc"></span><button data-rd="next" aria-label="다음 쪽지">›</button></div>`;
+      <div class="rnav"><button data-rd="prev" aria-label="이전 쪽지">${CHL}</button><span id="rc"></span><button data-rd="next" aria-label="다음 쪽지">${CHR}</button></div>`;
     document.body.appendChild(rd); document.body.classList.add("lock");
     requestAnimationFrame(() => rd.classList.add("on"));
     sync(); rd.querySelector("[data-rd=next]").focus();
@@ -95,8 +96,8 @@
     rc.textContent = `${at + 1} / ${total}`;
     $("#reader [data-rd=prev]").disabled = at === 0;
     const nx = $("#reader [data-rd=next]");
-    nx.textContent = at === total - 1 ? "모아 보기" : "›"; nx.classList.toggle("end", at === total - 1);
-    nx.setAttribute("aria-label", at === total - 1 ? "모아 보기" : "다음 쪽지");
+    nx.innerHTML = at === total - 1 ? "전체보기" : CHR; nx.classList.toggle("end", at === total - 1);
+    nx.setAttribute("aria-label", at === total - 1 ? "전체보기" : "다음 쪽지");
   }
   function go(d) {
     const total = data.messages.length, to = at + d;

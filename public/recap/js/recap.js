@@ -6,9 +6,14 @@
   const imgs = {}; // 부원 스토리 사진 캐시 (이름 → data URL)
 
   // 리캡 마지막 장 앞에 'RECAP'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
-  async function build() {
+  const RECAP0 = { tone: "ink", kicker: "RECAP", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true };
+  // 처음부터 RECAP 자리를 넣어 두어, 서버 응답 뒤에 진행 막대 칸 수가 바뀌지 않게
+  function withExtra(extra) {
     const base = S.recap.slice(), last = base[base.length - 1]?.cta ? base.pop() : null;
-    let extra = [{ tone: "ink", kicker: "RECAP", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true }];
+    return [...base, ...extra, ...(last ? [last] : [])];
+  }
+  async function build() {
+    let extra = [{ ...RECAP0 }];
     if (S.me) {
       try {
         const j = await post("stories", { code: S.code });
@@ -18,7 +23,7 @@
         } else if (j.locked) extra[0].big = `${j.count}명이\n한 장씩 꾸몄어요`;
       } catch {}
     }
-    return [...base, ...extra, ...(last ? [last] : [])];
+    return withExtra(extra);
   }
   async function loadImg(st) {
     if (!st || st.name in imgs) return;
@@ -53,7 +58,7 @@
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${esc(s.sub)}</div>` : ""}${parts}${miles}${cta}</div>`;
-    preload(); tick();
+    preload(); tick(); paint();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
     const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
   }
@@ -168,7 +173,14 @@
     st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
       ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load" role="status" aria-label="사진 불러오는 중"><div class="spin"></div></div>` : App.storyHTML(x.meta, img)}</div>`;
-    loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick();
+    loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick(); paint();
+  }
+  // 아이폰 사파리: 주소창·상태바 뒤로 보이는 바탕을 지금 장 색으로 맞춰 아래·위 경계선이 안 생기게
+  const meta = document.querySelector('meta[name="theme-color"]'), META0 = meta && meta.content;
+  function paint(off) {
+    const sl = !off && $("#story .slide"), bg = sl ? getComputedStyle(sl).backgroundColor : "";
+    document.documentElement.style.backgroundColor = bg; document.body.style.backgroundColor = bg;
+    if (meta) meta.content = bg || META0;
   }
   // 다음 장 사진을 미리 받아 두어 넘길 때 깜빡이지 않게
   const preload = () => { const n = list[i + 1]; if (n && n.img) new Image().src = n.img; if (n && n.story) loadImg(n.story); };
@@ -179,8 +191,12 @@
   App.startStory = () => {
     if (!S.recap.length) return;
     if (!S.stats) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
-    i = 0; list = S.recap.slice(); const st = $("#story"); st.classList.add("on"); draw();
-    build().then((l) => { const cur = list[i]; list = l; i = Math.max(0, list.indexOf(cur)); if ($("#story").classList.contains("on")) draw(); });
+    i = 0; list = withExtra([RECAP0]); const st = $("#story"); st.classList.add("on"); draw();
+    build().then((l) => { // 지금 보는 장은 그대로 두고 목록만 교체. 칸 수가 바뀔 때(공개 후 부원 스토리)만 다시 그림
+      const cur = list[i], k = l.indexOf(cur), changed = l.length !== list.length || k < 0;
+      list = l; if (k >= 0) i = k;
+      if (changed && $("#story").classList.contains("on")) draw();
+    });
     st.onclick = (e) => {
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
@@ -189,8 +205,10 @@
     };
   };
   App.stopStory = (goHome) => {
-    clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on");
+    clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
     if (goHome) location.hash = "home";
+    // 사파리에서 주소창을 접으려고 뒤 화면을 스크롤해 둔 상태로 끝나도 홈은 맨 위부터 보이게
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   };
   document.addEventListener("keydown", (e) => {
     if (!$("#story").classList.contains("on")) return;
