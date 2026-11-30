@@ -191,6 +191,8 @@
   App.stopStory = (goHome) => {
     clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on");
     if (goHome) location.hash = "home";
+    // 사파리에서 주소창을 접으려고 뒤 화면을 스크롤해 둔 상태로 끝나도 홈은 맨 위부터 보이게
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   };
   document.addEventListener("keydown", (e) => {
     if (!$("#story").classList.contains("on")) return;
