@@ -21,11 +21,39 @@
     try { return [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(v)][0].segment; } catch { return [...v][0]; }
   };
 
-  // 이스터에그: 필수를 다 쓴 순간 한 번만
+  // 봉투 100통이 화면 아래에서 촤라라락 솟구쳐 위로 빠져나감 (캔버스, 모션 줄이기면 생략)
+  function swarm(host) {
+    if (!host.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
+    const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const env = Array.from({ length: 100 }, (_, i) => {
+      const z = Math.random();               // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
+      return { x: Math.random() * W, y: H + 30 + Math.random() * H * 0.9, w: 22 + z * 46, vy: 7 + z * 11 + Math.random() * 4,
+        vx: (Math.random() - .5) * 2.4, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .08, ph: Math.random() * 6.28, z };
+    }).sort((a, b) => a.z - b.z);
+    const draw = (e) => {
+      const w = e.w, h = w * 0.68, flap = Math.abs(Math.sin(e.ph));   // 팔랑임: 세로로 접혔다 펴짐
+      g.save(); g.translate(e.x, e.y); g.rotate(e.rot); g.scale(1, 0.35 + 0.65 * flap); g.globalAlpha = 0.45 + e.z * 0.55;
+      g.fillStyle = "#fbf3df"; g.fillRect(-w / 2, -h / 2, w, h);
+      g.strokeStyle = "#dccbaa"; g.lineWidth = 1; g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(0, h * 0.08); g.lineTo(w / 2, -h / 2); g.stroke();
+      g.fillStyle = "#e8640a"; g.beginPath(); g.arc(0, h * 0.08, w * 0.1, 0, 6.29); g.fill();
+      g.restore();
+    };
+    let f = 0;
+    const step = () => {
+      g.clearRect(0, 0, W, H); f++; let live = 0;
+      for (const e of env) {
+        e.y -= e.vy; e.x += e.vx + Math.sin((f + e.ph * 20) / 14) * 1.2; e.rot += e.vr; e.ph += 0.35 + e.z * 0.2;
+        if (e.y < -80) continue; live++; draw(e);
+      }
+      if (live && f < 400 && host.isConnected) requestAnimationFrame(step); else c.remove();
+    };
+    requestAnimationFrame(step);
+  }
+
+  // 이스터에그: 필수가 덜 된 상태에서 마지막 한 장을 보내 다 채운 순간마다 (지웠다 다시 채워도 다시 나옴)
   function egg() {
-    const key = "egg:" + S.me;
-    if (store.get(key)) return toast(`필수 ${S.assigned.length}명 완료! 이제 더 쓰고 싶은 사람에게도 쓸 수 있어요`);
-    store.set(key, 1);
     const el = document.createElement("div");
     el.className = "egg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     // 봉투 6통: 실링 도장이 하나씩 찍히고 → 편지들이 팔랑이며 제각각 곡선을 그리다 저 멀리 날아감
@@ -45,6 +73,7 @@
       <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
       <button class="b2 pri" id="eggok">그럼요 🦁</button></div>`;
     el.style.setProperty("--n", n);
+    setTimeout(() => swarm(el), 1150 + n * 60);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
     const close = () => { el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
