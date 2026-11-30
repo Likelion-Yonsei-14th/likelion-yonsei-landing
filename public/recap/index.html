@@ -387,7 +387,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 @media(hover:hover){.rnav button:hover:not([disabled]):not(.end){background:rgba(244,239,232,.26)}.rnav button.end:hover{filter:brightness(1.06)}}
 .rnav button[disabled]{opacity:.3;cursor:default}
 .rnav button.end{width:auto;padding:0 26px;border-radius:999px;font-size:17px;font-weight:800;letter-spacing:-.01em;background:var(--or);border-color:var(--or);color:#1a0d00;box-shadow:0 8px 20px -8px rgba(255,119,16,.7)}
-.rx{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border:none;border-radius:50%;background:rgba(244,239,232,.14);font-size:20px;color:#f4efe8}
+.rx{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border:none;border-radius:50%;background:rgba(244,239,232,.16);font-size:22px;color:#f4efe8}
+.rx::after{content:"";position:absolute;inset:-8px}/* 보이는 버튼은 48px, 눌리는 범위는 64px */
 @media(max-width:600px){.lt{padding:34px 22px 18px;min-height:58vh}.rnav{gap:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}
   *{animation:none!important}}
@@ -408,13 +409,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=a9ea073"></script>
-<script src="js/core.js?v=a9ea073"></script>
-<script src="js/home.js?v=a9ea073"></script>
-<script src="js/write.js?v=a9ea073"></script>
-<script src="js/inbox.js?v=a9ea073"></script>
-<script src="js/story.js?v=a9ea073"></script>
-<script src="js/recap.js?v=a9ea073"></script>
-<script src="js/main.js?v=a9ea073"></script>
+<script src="config.js?v=dac1f75"></script>
+<script src="js/core.js?v=dac1f75"></script>
+<script src="js/home.js?v=dac1f75"></script>
+<script src="js/write.js?v=dac1f75"></script>
+<script src="js/inbox.js?v=dac1f75"></script>
+<script src="js/story.js?v=dac1f75"></script>
+<script src="js/recap.js?v=dac1f75"></script>
+<script src="js/main.js?v=dac1f75"></script>
 </body>
 </html>
