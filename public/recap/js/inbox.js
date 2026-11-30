@@ -43,7 +43,12 @@
     return [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60];
   };
 
-  const opened = () => store.get("opened:" + S.me);
+  // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 모아 보기 벽)
+  let seen = false;
+  window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; data = null; } });
+  document.addEventListener("click", (e) => {
+    if (location.hash === "#inbox" && e.target.closest('a[href="#inbox"],[data-go="inbox"]') && seen) { seen = false; App.render(); }
+  }, true);
   const who = (m) => (m.from ? "from. " + esc(m.from) : "익명의 사자");
 
   App.views.inbox = () => {
@@ -58,7 +63,7 @@
         <div class="dd" id="dd"><div><b>${D}</b><span>일</span></div><div><b>${H}</b><span>시간</span></div><div><b>${M}</b><span>분</span></div></div>${peek}</div></section>`;
     }
     if (!data.messages.length) return `<h2>${esc(data.name)}님의 롤링페이퍼</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
-    if (!opened()) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
+    if (!seen) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
         <h2>${esc(data.name)}님에게<br>${n}개의 마음이 도착했어요</h2>
         <p class="lead" id="tap">봉투를 눌러 열어 보세요</p>${peek}</section>`;
     const tilt = [-2, 1.5, -1, 2, -1.5, 1];
@@ -110,7 +115,7 @@
   }
   function closeReader() {
     const rd = $("#reader"); if (!rd) return;
-    store.set("opened:" + S.me, true);
+    seen = true;
     rd.classList.remove("on"); document.body.classList.remove("lock");
     setTimeout(() => { rd.remove(); if (location.hash === "#inbox") App.render(); }, reduce() ? 0 : 360);
   }
@@ -160,7 +165,7 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target.id !== "peek" || !DEMO) return;
-    Demo.db.revealed = !Demo.db.revealed; store.del("opened:" + S.me); data = null; App.render();
+    Demo.db.revealed = !Demo.db.revealed; seen = false; data = null; App.render();
   });
   App.resetInbox = () => { data = null; };
 })();
