@@ -21,6 +21,23 @@
     try { return [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(v)][0].segment; } catch { return [...v][0]; }
   };
 
+  // 이스터에그: 필수를 다 쓴 순간 한 번만
+  function egg() {
+    const key = "egg:" + S.me;
+    if (store.get(key)) return toast(`필수 ${S.assigned.length}명 완료! 이제 더 쓰고 싶은 사람에게도 쓸 수 있어요`);
+    store.set(key, 1);
+    const el = document.createElement("div");
+    el.className = "egg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="egg-in"><p class="egg-k">필수 ${S.assigned.length}명, 모두 전했어요</p>
+      <p class="egg-b">우리,<br>15기에서도<br>볼 수 있죠?</p>
+      <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
+      <button class="b2 pri" id="eggok">그럼요 🦁</button></div>`;
+    document.body.appendChild(el); document.body.classList.add("lock");
+    requestAnimationFrame(() => { el.classList.add("on"); App.confetti && App.confetti(el); });
+    const close = () => { el.classList.remove("on"); document.body.classList.remove("lock"); setTimeout(() => el.remove(), 350); };
+    el.querySelector("#eggok").onclick = close; el.querySelector("#eggok").focus();
+  }
+
   App.views.write = () => {
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
@@ -56,7 +73,7 @@
     const restored = saved && saved.body && saved.body !== cur.body;
     draft = restored ? { ...cur, ...saved } : { ...cur };
     openSheet(`<h3>To. ${esc(to)}</h3>
-      <p class="hint">${esc(part(to))} · 종무식 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
+      <p class="hint">${esc(part(to))} · 우리의 마지막 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
       <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div><span class="st" id="pst">${esc(draft.sticker)}</span></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
@@ -89,7 +106,7 @@
         store.del(dkey(to)); App.onSheetClose = null;
         closeSheet(); App.render();
         const all = S.assigned.every((n) => S.sent[n]);
-        toast(all && S.assigned.includes(to) && wasOpen === false ? `필수 ${S.assigned.length}명 완료! 이제 더 쓰고 싶은 사람에게도 쓸 수 있어요 🎉` : `${to}님에게 보냈어요 ✉`);
+        if (all && S.assigned.includes(to) && wasOpen === false) egg(); else toast(`${to}님에게 보냈어요 ✉`);
       } catch (err) { $("#werr").textContent = err.message || "보내지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; b.textContent = "다시 보내기"; }
     };
     const d = $("#del");

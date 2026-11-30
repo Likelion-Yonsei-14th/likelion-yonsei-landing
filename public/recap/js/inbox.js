@@ -59,7 +59,7 @@
       const [D, H, M] = left();
       return `<section class="sealed"><div class="env">${envelope(n, false)}</div><div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
-        <p class="lead">종무식 날 현장에서 열립니다. 조금만 기다려 주세요.</p>
+        <p class="lead">우리의 마지막 날 현장에서 열립니다. 조금만 기다려 주세요.</p>
         <div class="dd" id="dd"><div><b>${D}</b><span>일</span></div><div><b>${H}</b><span>시간</span></div><div><b>${M}</b><span>분</span></div></div>${peek}</div></section>`;
     }
     if (!data.messages.length) return `<h2>${esc(data.name)}님의 롤링페이퍼</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
@@ -69,7 +69,7 @@
     const tilt = [-2, 1.5, -1, 2, -1.5, 1];
     return `<div class="head"><div><h2>${esc(data.name)}님의 롤링페이퍼</h2>
         <p class="lead" style="margin:0">${n}명이 남긴 1년치 마음이에요. 쪽지를 누르면 크게 읽을 수 있어요.</p></div>
-        <div class="mini"><button class="chip" data-read="0">처음부터 한 장씩 읽기</button>${peek}</div></div>
+        ${peek ? `<div class="mini">${peek}</div>` : ""}</div>
       <div class="wall">${data.messages.map((m, i) =>
         `<button class="note p-${esc(m.paper)}" data-read="${i}" style="transform:rotate(${tilt[i % 6]}deg)">${esc(m.body)}<span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></button>`).join("")}</div>`;
   };
