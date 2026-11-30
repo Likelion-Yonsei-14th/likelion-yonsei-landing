@@ -44,10 +44,45 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
     preload(); tick();
+    const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
   }
   const bars = () => `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>`;
+  // 폭죽: 슬라이드에 "confetti": true 가 있으면 뜨는 순간 양쪽 아래에서 터짐 (모션 줄이기 설정이면 생략)
+  let fx = null;
+  function confetti(host) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cancelAnimationFrame(fx);
+    const c = document.createElement("canvas"); c.className = "fx"; host.appendChild(c);
+    const r = host.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = r.width * dpr; c.height = r.height * dpr;
+    const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const COL = ["#ff7710", "#ffb27a", "#fff1a6", "#ffffff", "#ffd0d8", "#c4ebd6", "#2b2620"];
+    const ps = [];
+    const burst = (x, dir, delay) => { for (let k = 0; k < 70; k++) {
+      const a = (-Math.PI / 2) + dir * (0.08 + Math.random() * 0.42), v = (0.026 + Math.random() * 0.012) * r.height;
+      ps.push({ x, y: r.height + 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5,
+        rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: COL[k % COL.length], t: -delay - Math.random() * 6 });
+    } };
+    burst(r.width * 0.12, 1, 0); burst(r.width * 0.88, -1, 8); burst(r.width * 0.5, (Math.random() > .5 ? 1 : -1) * .3, 22);
+    let f = 0;
+    const step = () => {
+      g.clearRect(0, 0, r.width, r.height); f++;
+      let live = 0;
+      for (const p of ps) {
+        if (++p.t < 0) { live++; continue; }
+        p.vy += p.vy < 0 ? 0.36 : 0.12; p.vx *= 0.985; p.vy *= 0.985; p.x += Math.sin((f + p.rot * 40) / 18) * 0.6; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y > r.height + 40) continue;
+        live++;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c;
+        g.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.rot * 2)), p.w, p.h * Math.abs(Math.cos(p.rot * 2)) + .5); g.restore();
+      }
+      if (live && f < 420) fx = requestAnimationFrame(step); else c.remove();
+    };
+    fx = requestAnimationFrame(step);
+  }
+
   // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
   let paused = false, tStart = 0, tDur = DUR;
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
