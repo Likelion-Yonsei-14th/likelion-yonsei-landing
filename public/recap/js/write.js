@@ -37,8 +37,9 @@
         <path d="M2 3 L32 27 L62 3" fill="#efe3cf" stroke="#dccbaa" stroke-width="1.2"/>
         <g class="sl"><circle cx="32" cy="27" r="7.5" fill="#e8640a"/><circle cx="32" cy="27" r="5" fill="none" stroke="#8c3600" stroke-opacity=".5"/></g></svg></div></div>`;
     }).join("");
-    el.innerHTML = `<div class="egg-fly">${evs}</div><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
-      <p class="egg-b">잠깐,<br>우리 15기에서도<br>볼 수 있죠?</p>
+    el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
+      <p class="egg-b"><span class="sr">잠깐, </span><span>우리 15기에서도</span><br>볼 수 있죠?</p>
+      <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
       <button class="b2 pri" id="eggok">그럼요😍</button></div>`;
     el.style.setProperty("--n", n);
     document.body.appendChild(el); document.body.classList.add("lock");
@@ -54,7 +55,7 @@
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
     return `<div class="head"><div><h2>${esc(S.me)}님이 보낼 편지</h2>
-        <p class="lead" style="margin:0">필수 ${need}명을 다 쓰면 더 쓰고 싶은 사람에게도 쓸 수 있어요.</p></div>
+        <p class="lead" style="margin:0">필수 ${need}명을 다 쓰면 더 쓸 수 있어요.</p></div>
       <div class="prog">${ring(done, need)}<div><b>${done}/${need}</b><span>${open ? "필수 완료! 🎉" : `필수 ${need - done}명 남았어요`}</span></div></div></div>
       <p class="sec">필수 ${need}명</p>
       <div class="grid">${S.assigned.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>
@@ -79,7 +80,8 @@
   }
 
   function editor(to) {
-    const cur = S.sent[to] || { body: "", paper: "cream", sticker: "🦁", anonymous: false };
+    // 새 편지는 편지지 색을 매번 랜덤으로
+    const cur = S.sent[to] || { body: "", paper: PAPERS[Math.floor(Math.random() * PAPERS.length)], sticker: "🦁", anonymous: false };
     const saved = store.get(dkey(to));
     const restored = saved && saved.body && saved.body !== cur.body;
     draft = restored ? { ...cur, ...saved } : { ...cur };
@@ -88,7 +90,7 @@
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
       <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div><span class="st" id="pst">${esc(draft.sticker)}</span></div>
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
-      <div class="row"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
+      <div class="row emo"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
         <input class="stk-in${STICKERS.includes(draft.sticker) ? "" : " on"}" id="stkin" maxlength="16" placeholder="직접" aria-label="이모지 직접 입력" value="${STICKERS.includes(draft.sticker) ? "" : esc(draft.sticker)}"></div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>

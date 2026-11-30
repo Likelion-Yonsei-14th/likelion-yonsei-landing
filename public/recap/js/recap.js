@@ -38,13 +38,18 @@
     const parts = s.parts ? `<div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
       <div class="parts" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
+    // miles: [[숫자, 이름, 설명]] — 이정표. 숫자만큼 칸이 차례로 켜짐
+    let mi = 0;
+    const miles = s.miles ? `<div class="miles">${s.miles.map(([n, label, note], r) => `<div class="ml" style="--r:${r}">
+      <b class="mn">${n}</b><div class="mt"><p>${esc(label)}</p><small>${esc(note || "")}</small>
+      <span class="mp">${Array.from({ length: n }, () => `<i style="--k:${mi++}"></i>`).join("")}</span></div></div>`).join("")}</div>` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button><button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button></div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p><div class="sb">${esc(s.sub)}</div>${parts}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${esc(s.sub)}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
     const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
@@ -69,6 +74,7 @@
     burst(r.width * 0.12, 1, 0); burst(r.width * 0.88, -1, 8); burst(r.width * 0.5, (Math.random() > .5 ? 1 : -1) * .3, 22);
     let f = 0;
     const step = () => {
+      if (paused && host.isConnected) { fx = requestAnimationFrame(step); return; } // 일시정지: 그 장면 그대로 멈춤
       g.clearRect(0, 0, r.width, r.height); f++;
       let live = 0;
       for (const p of ps) {
@@ -86,18 +92,18 @@
 
   App.confetti = confetti;
 
-  // 봉투 150통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
+  // 봉투 180통이 화면 위에서 촤라라락 쏟아져 아래로 떨어짐
   function swarm(host) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     cancelAnimationFrame(fx);
     const c = document.createElement("canvas"); c.className = "fx"; host.prepend(c);
     const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
-    const N = 150;
+    const N = 180;
     const env = Array.from({ length: N }, () => {
       const z = Math.random(); // 0 = 멀리(작고 흐릿) ~ 1 = 가까이(크고 빠름)
-      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.7, w: 20 + z * 44, vy: (0.008 + z * 0.012 + Math.random() * 0.004) * H,
-        vx: (Math.random() - .5) * 2.4, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .08, ph: Math.random() * 6.28, z };
+      return { x: Math.random() * W, y: -60 - Math.random() * H * 0.75, w: 20 + z * 44, vy: (0.0024 + z * 0.0018 + Math.random() * 0.0010) * H,
+        vx: (Math.random() - .5) * 0.5, rot: (Math.random() - .5) * .9, vr: (Math.random() - .5) * .02, sw: 0.5 + Math.random() * 0.9, ph: Math.random() * 6.28, z };
     }).sort((a, b) => a.z - b.z);
     const draw = (e) => {
       // 원근: 화면 위(가까이)에선 크고 선명, 아래로 떨어질수록 멀어지며 작고 희미해짐
@@ -114,12 +120,14 @@
     };
     let f = 0;
     const step = () => {
+      if (paused && host.isConnected) { fx = requestAnimationFrame(step); return; } // 일시정지: 그 장면 그대로 멈춤
       g.clearRect(0, 0, W, H); f++; let live = 0;
       for (const e of env) {
-        e.y += e.vy; e.x += e.vx + Math.sin((f + e.ph * 20) / 14) * 1.2; e.rot += e.vr; e.ph += 0.35 + e.z * 0.2;
+        // 컨페티처럼 살랑살랑: 느린 낙하 + 좌우 흔들림 + 천천히 뒤집힘
+        e.y += e.vy; e.x += e.vx + Math.sin(f / 38 + e.ph) * e.sw; e.rot += e.vr + Math.cos(f / 45 + e.ph) * 0.006; e.ph += 0.05 + e.z * 0.04;
         if (e.y > H + 80) continue; live++; draw(e);
       }
-      if (live && f < 420 && host.isConnected) fx = requestAnimationFrame(step); else c.remove();
+      if (live && f < 1200 && host.isConnected) fx = requestAnimationFrame(step); else c.remove();
     };
     fx = requestAnimationFrame(step);
   } // 이스터에그 등 다른 화면에서도 사용
@@ -149,6 +157,7 @@
   function syncPause() {
     const b = $("#story .pz"); if (!b) return;
     b.classList.toggle("on", paused); b.setAttribute("aria-label", paused ? "다시 재생" : "일시정지");
+    $("#story").classList.toggle("paused", paused); // CSS 연출(이정표 칸, 등장 애니메이션 등)도 함께 멈춤
   }
   function drawStory(st, x) {
     const img = imgs[x.name];

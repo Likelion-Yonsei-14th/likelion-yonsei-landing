@@ -5,7 +5,7 @@ window.App = (() => {
   const DEMO = !CFG.API;
   const PARTS = { "기획/디자인": "p-pink", "프론트엔드": "p-sky", "백엔드": "p-mint" };
   const PAPERS = ["cream", "pink", "mint", "sky", "lilac", "lemon"];
-  const STICKERS = ["🦁", "🔥", "💛", "🎉", "🍀", "☕", "🌙", "👏", "🥹", "💻"];
+  const STICKERS = ["🦁", "🔥", "💛", "🎉", "🍀"]; // 자주 쓰는 5개 + 직접 입력
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
