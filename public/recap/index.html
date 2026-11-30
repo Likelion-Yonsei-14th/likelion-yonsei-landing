@@ -309,9 +309,14 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
   85%{opacity:.9}
   100%{opacity:0;transform:translate3d(var(--p3x),-58vh,-1700px) rotate(var(--r3))}}
 .egg-in{opacity:0}
-.egg.on .egg-in{animation:eggIn .7s calc(2.7s + var(--n, 6) * 140ms) cubic-bezier(.22,.8,.24,1) forwards}
+.egg.on .egg-in{animation:eggIn .7s calc(4.3s + var(--n, 6) * 140ms) cubic-bezier(.22,.8,.24,1) forwards}
+/* 편지가 다 날아간 뒤 "잠깐!" 한 마디가 툭 떴다가 사라지고, 본 멘트가 이어짐 */
+.egg-wait{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;font-size:clamp(56px,18vw,120px);font-weight:900;letter-spacing:-.05em;line-height:1;opacity:0;transform:translateY(-50%) scale(.6);pointer-events:none}
+.egg.on .egg-wait{animation:eggWait 1.5s calc(2.6s + var(--n, 6) * 140ms) cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes eggWait{0%{opacity:0;transform:translateY(-50%) scale(.6)}18%{opacity:1;transform:translateY(-50%) scale(1.06)}28%{transform:translateY(-50%) scale(1)}75%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.15);filter:blur(6px)}}
 @keyframes eggIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.egg-fly{display:none}.egg-in{opacity:1}}
+@media(prefers-reduced-motion:reduce){.egg-fly,.egg-wait{display:none}.egg-in{opacity:1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* one-by-one reader */
 .reader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;grid-template-rows:1fr auto;padding:max(56px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));background:rgba(16,13,11,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .36s ease}
 .reader.on{opacity:1}
@@ -357,13 +362,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=7c0ad25"></script>
-<script src="js/core.js?v=7c0ad25"></script>
-<script src="js/home.js?v=7c0ad25"></script>
-<script src="js/write.js?v=7c0ad25"></script>
-<script src="js/inbox.js?v=7c0ad25"></script>
-<script src="js/story.js?v=7c0ad25"></script>
-<script src="js/recap.js?v=7c0ad25"></script>
-<script src="js/main.js?v=7c0ad25"></script>
+<script src="config.js?v=0fe7171"></script>
+<script src="js/core.js?v=0fe7171"></script>
+<script src="js/home.js?v=0fe7171"></script>
+<script src="js/write.js?v=0fe7171"></script>
+<script src="js/inbox.js?v=0fe7171"></script>
+<script src="js/story.js?v=0fe7171"></script>
+<script src="js/recap.js?v=0fe7171"></script>
+<script src="js/main.js?v=0fe7171"></script>
 </body>
 </html>
