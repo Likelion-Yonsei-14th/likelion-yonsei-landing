@@ -10,7 +10,10 @@
       const a = (i / 22) * Math.PI * 2, r = 36 + Math.sin(i * 2.7) * 3.2 + Math.cos(i * 1.9) * 2.1;
       return [160 + Math.cos(a) * r, 128 + Math.sin(a) * r];
     });
-    return "M" + pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return `${p[0].toFixed(1)} ${p[1].toFixed(1)} Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)} ${((p[1] + q[1]) / 2).toFixed(1)}`; }).join(" ") + "Z";
+    // 이웃 점의 중점을 잇는 Q 곡선 (예전 경로는 Q 사이에 좌표만 끼어 있어 SVG 오류였음)
+    const f = (v) => v.toFixed(1), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(pts[pts.length - 1], pts[0]);
+    return `M${f(m0[0])} ${f(m0[1])}` + pts.map((p, i) => { const m = mid(p, pts[(i + 1) % pts.length]); return ` Q${f(p[0])} ${f(p[1])} ${f(m[0])} ${f(m[1])}`; }).join("") + "Z";
   })();
   const DEFS = `<defs>
       <linearGradient id="ep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf5ea"/><stop offset="1" stop-color="#efe3cf"/></linearGradient>
