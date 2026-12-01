@@ -12,7 +12,7 @@
     if (view !== "recap" && App.stopStory) App.stopStory(); // 뒤로 가기 등으로 리캡을 벗어나면 오버레이 닫기
     if (NEED_LOGIN.includes(view) && !S.me) {
       // 저장된 코드로 로그인하는 중이면 기다리게 하지 말고 그 화면 모양의 스켈레톤부터
-      if (App.authPending) { $("#view").innerHTML = App.skel[view](); return; }
+      if (App.authPending) { $("#view").innerHTML = view === "inbox" ? App.views.inbox() : App.skel[view](); return; }
       $("#view").innerHTML = App.views.home(); return App.askCode(view);
     }
     if (view === "recap") { $("#view").innerHTML = App.views.home(); return App.startStory && App.startStory(); }
@@ -37,6 +37,8 @@
     $("#demo").hidden = !App.DEMO;
     const stats = App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 숫자는 처음부터 병렬로
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
+    // 저장된 코드가 있으면 로그인을 기다리지 않고 내 롤링페이퍼·나만의 리캡도 동시에 받기 시작 (각 요청이 코드를 스스로 확인)
+    if (S.code) { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }
     if (S.code && !S.me) { // 로그인은 뒤에서: 화면은 바로 그리고, 끝나면 다시 그림
       App.authPending = App.login(S.code).catch(() => App.logout()).finally(() => { App.authPending = null; if (location.hash !== "#recap") App.render(); });
     }
