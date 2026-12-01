@@ -61,7 +61,7 @@
    "big": "14기 MT",
    "sub": "처음으로 다 같이 떠난 1박 2일.\n가장 행복했던 기억이에요.",
    "instax": "img/recap/mt.jpg",
-   "tilt": 2.5
+   "tilt": 1
   },
   {
    "tone": "cream",
@@ -76,7 +76,7 @@
    "big": "대동제 웹사이트\njelly:U 오픈",
    "sub": "축제 내내 연세인이 열어 본 공지·부스·공연 정보,\n전부 우리 손으로 만들었어요.",
    "instax": "img/recap/unity.jpg",
-   "tilt": 2.5
+   "tilt": 1
   },
   {
    "tone": "ink",
@@ -84,7 +84,7 @@
    "big": "중앙해커톤",
    "sub": "세 팀이 한 달 가까이 만들어 온 서비스를\n이날 무대에서 선보였어요.",
    "instax": "img/recap/central-hackathon.jpg",
-   "tilt": -2,
+   "tilt": -1,
    "align": "right"
   },
   {
@@ -93,7 +93,7 @@
    "big": "2026 신촌톤",
    "sub": "중앙해커톤 나흘 뒤, 다시 해커톤.\n신촌 대학 사자들과 한 번 더 달렸어요.",
    "instax": "img/recap/sinchonthon.jpg",
-   "tilt": 3
+   "tilt": 1
   },
   {
    "tone": "orange",
@@ -101,7 +101,7 @@
    "big": "신촌 대학 연합\nAI 창업경진대회",
    "sub": "15팀 80명이 10주 동안 진짜 매출을 겨룬 대회.\nCHAK · 리뷰잇 · 연학당 3팀이 출전했어요.",
    "instax": "img/recap/startup-competition.jpg",
-   "tilt": -2.5,
+   "tilt": -1,
    "align": "right"
   },
   {
