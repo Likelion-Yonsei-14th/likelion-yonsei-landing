@@ -33,7 +33,7 @@
       `<div class="note ${p}" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${esc(t)}<span class="who">${esc(w)}</span><span class="st">${s}</span></div>`).join("");
     return `<section class="home">
       <div class="hero"><h1>14기,<br>정말 <em>수고했어요</em></h1>
-        <div class="dd1"><b>${dday()}</b><span>${isOpen() ? "지금 열어 보세요" : "공개까지"}</span></div></div>
+        <div class="dd1"><span>${isOpen() ? "지금 열어 보세요" : "공개까지"}</span><b>${dday()}</b></div></div>
       <div class="hcopy"><p class="lead">한 해 동안 아껴 둔 말을 ${KNUM[REQUIRED] || REQUIRED + "명"}에게 건네 주세요. 모두 전하고 나면, 마음이 닿는 누구에게든 이어서 쓸 수 있습니다. 모든 편지는 우리의 마지막 날, 그 자리에서 함께 열립니다.</p>
       <div class="acts">
         <button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">${ICON.go}</span></button>
