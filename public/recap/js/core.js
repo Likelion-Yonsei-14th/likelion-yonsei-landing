@@ -66,20 +66,28 @@ window.App = (() => {
       ${sk("aspect-ratio:9/16;width:min(300px,100%);margin:8px auto 0;border-radius:20px")}`,
   };
 
+  // 공개 시각: 서버가 알려 준 값이 오기 전에도 화면을 바로 그릴 수 있게 기본값을 둠
+  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
   async function login(code) {
     const j = await post("login", { code });
     S.code = code; store.set("code", code);
+    store.set("me", j); // 다음 방문 땐 이걸로 바로 그리고 뒤에서 새로 받음 (내 기기에만 저장)
+    applyLogin(j);
+    // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
+    setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
+    return j;
+  }
+  // 편지를 쓰거나 지우면 저장해 둔 로그인 정보의 '보낸 편지'도 맞춰 둠 (다음 방문 첫 화면이 최신)
+  const cacheMe = () => { const m = store.get("me"); if (m) store.set("me", { ...m, sent: Object.values(S.sent) }); };
+  function applyLogin(j) {
     S.me = j.name; S.part = j.part; S.assigned = j.assigned;
     S.sent = Object.fromEntries(j.sent.map((m) => [m.to, m]));
     S.revealAt = new Date(j.revealAt); S.revealed = j.revealed;
     // 서버에 글이 있는 '추가한 사람'은 다시 목록에 복원
     j.sent.forEach((m) => { if (!S.assigned.includes(m.to) && !S.extra.includes(m.to)) S.extra.push(m.to); });
     store.set("extra", S.extra);
-    // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
-    setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
-    return j;
   }
-  function logout() { store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
+  function logout() { store.del("code"); store.del("extra"); store.del("me"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
 
   /* ---------- 로그인 시트 ---------- */
   // 시트(모달): 열릴 때 뒤 화면 스크롤 잠금, 포커스는 시트 안으로
@@ -197,5 +205,5 @@ window.App = (() => {
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { revealAt, applyLogin, cacheMe, makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();
