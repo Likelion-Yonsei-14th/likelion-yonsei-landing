@@ -114,11 +114,29 @@
       <div class="row"><span class="lb">종이</span>${PAPERS.map((p) => `<button class="sw p-${p} ${p === draft.paper ? "on" : ""}" data-paper="${p}" aria-label="${p} 종이"></button>`).join("")}</div>
       <div class="row emo"><span class="lb">이모지</span>${STICKERS.map((s) => `<button class="stk ${s === draft.sticker ? "on" : ""}" data-stk="${s}">${s}</button>`).join("")}
         <input class="stk-in${STICKERS.includes(draft.sticker) ? "" : " on"}" id="stkin" maxlength="16" placeholder="직접" aria-label="이모지 직접 입력" value="${STICKERS.includes(draft.sticker) ? "" : esc(draft.sticker)}"></div>
+      <div class="row ph"><span class="lb">사진</span><div class="phbox" id="phbox"></div><input type="file" id="phin" accept="image/*" hidden></div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
       <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
       <p class="hint" style="margin:10px 0 0;text-align:right;font-size:12px">쓰는 중인 글은 이 기기에 자동 저장돼요.</p>`, { guard: true });
     App.onSheetClose = () => saveDraft(to);
+    // 사진(선택 1장): phNew 가 undefined 면 그대로, "" 면 빼기, 문자열이면 새 사진
+    let phNew;
+    const drawPh = () => {
+      const has = phNew === undefined ? !!(S.sent[to] && S.sent[to].img) : !!phNew;
+      $("#phbox").innerHTML = has
+        ? `${phNew ? `<figure class="lph sm" data-pk="new"><div class="ip"><img src="${phNew}" alt="함께 보낼 사진" onload="this.naturalHeight>this.naturalWidth&&this.closest('.lph').classList.add('mini')"></div></figure>` : App.polaroid("to:" + to, { to }, "sm")}
+           <div class="phact"><label class="chip" for="phin">바꾸기</label><button class="chip" id="phx">빼기</button></div>`
+        : `<label class="chip phadd" for="phin">＋ 사진 한 장 <small>선택</small></label>`;
+      const x = $("#phx"); if (x) x.onclick = () => { phNew = ""; drawPh(); };
+    };
+    drawPh();
+    $("#phin").onchange = async (e) => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      $("#phbox").innerHTML = `<span class="hint" style="margin:0">사진 준비 중…</span>`;
+      try { phNew = await App.makePhoto(f); } catch (err) { toast(err.message || "이 사진은 열 수 없어요."); }
+      drawPh();
+    };
     // 이모지: 기본 목록에서 고르거나 직접 입력(첫 글자 하나만 사용)
     const setStk = (v) => { draft.sticker = v || "🦁"; $("#pst").textContent = draft.sticker;
       document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x.dataset.stk === draft.sticker));
@@ -134,9 +152,10 @@
       const b = $("#save"); b.disabled = true; b.textContent = "보내는 중…";
       const wasOpen = S.assigned.every((n) => S.sent[n]);
       try {
-        await post("write", { code: S.code, to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous });
-        const isNew = !S.sent[to];
-        S.sent[to] = { to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous };
+        await post("write", { code: S.code, to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous, ...(phNew !== undefined ? { img: phNew } : {}) });
+        const isNew = !S.sent[to], hadImg = !!(S.sent[to] && S.sent[to].img);
+        if (phNew !== undefined) App.setPhoto("to:" + to, phNew);
+        S.sent[to] = { to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous, img: phNew === undefined ? hadImg : !!phNew };
         if (isNew && S.stats) S.stats.total++;
         store.del(dkey(to)); App.onSheetClose = null;
         closeSheet(); App.render();

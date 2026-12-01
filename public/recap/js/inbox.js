@@ -67,14 +67,15 @@
         <p class="lead" style="margin:0">${n}명이 남긴 1년치 마음이에요. 쪽지를 누르면 크게 읽을 수 있어요.</p></div>
         ${peek ? `<div class="mini">${peek}</div>` : ""}</div>
       <div class="wall">${data.messages.map((m, i) =>
-        `<button class="note p-${esc(m.paper)}" data-read="${i}" style="transform:rotate(${tilt[i % 6]}deg)">${esc(m.body)}<span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></button>`).join("")}</div>`;
+        `<button class="note p-${esc(m.paper)}" data-read="${i}" style="transform:rotate(${tilt[i % 6]}deg)">${photo(m, "sm")}${esc(m.body)}<span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></button>`).join("")}</div>`;
   };
 
   /* ---------- 한 장씩 읽기 ---------- */
   let at = 0, busy = false;
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const photo = (m, cls) => (m.img ? App.polaroid("id:" + m.img, { id: m.img }, cls) : "");
   const letter = (i) => { const m = data.messages[i];
-    return `<article class="lt p-${esc(m.paper)}"><p>${esc(m.body)}</p><footer><span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></footer></article>`; };
+    return `<article class="lt p-${esc(m.paper)}">${photo(m)}<p>${esc(m.body)}</p><footer><span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></footer></article>`; };
   const CHL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', CHR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function openReader(i) {
     at = i;
@@ -166,7 +167,12 @@
   let inflight = null;
   App.prefetchInbox = () => { // 로그인 직후 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
     if (data) return Promise.resolve(data);
-    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => (data = j)).finally(() => { inflight = null; });
+    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => {
+      data = j;
+      // 사진은 한 장에 2~3초라, 편지함이 열리면 봉투 여는 동안 뒤에서 미리 받아 둠
+      if (!j.locked) (j.messages || []).forEach((m) => m.img && App.getPhoto("id:" + m.img, { id: m.img }));
+      return j;
+    }).finally(() => { inflight = null; });
     return inflight || Promise.reject(new Error("코드를 다시 입력해 주세요."));
   };
   App.resetInbox = () => { data = null; inflight = null; };

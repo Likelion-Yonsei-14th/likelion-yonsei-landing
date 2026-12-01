@@ -112,6 +112,43 @@ window.App = (() => {
     };
   }
 
+  /* ---------- 편지 사진 (선택 1장) ----------
+     가로 사진은 인스탁스 와이드(99:62), 세로 사진은 인스탁스 미니(46:62) 비율로 가운데를 잘라 작게 압축 */
+  const PHOTO_MAX = 150000; // 서버 한도(4칸 × 45,000자) 안쪽
+  async function makePhoto(file) {
+    const url = URL.createObjectURL(file), im = new Image(); im.src = url;
+    try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
+    const w = im.naturalWidth, h = im.naturalHeight, wide = w >= h, r = wide ? 99 / 62 : 46 / 62;
+    let sw = w, sh = h; if (w / h > r) sw = h * r; else sh = w / r;
+    for (const L of [1000, 820, 660]) {
+      const c = document.createElement("canvas");
+      c.width = wide ? L : Math.round(L * r); c.height = wide ? Math.round(L / r) : L;
+      c.getContext("2d").drawImage(im, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+      for (let q = 0.82; q >= 0.5; q -= 0.08) { const u = c.toDataURL("image/jpeg", q); if (u.length <= PHOTO_MAX) return u; }
+    }
+    throw new Error("사진 용량을 줄이지 못했어요. 다른 사진으로 해 볼까요?");
+  }
+  // 받아 온 사진은 기억해 두고, 같은 사진을 그린 자리(data-pk)를 한꺼번에 채움
+  const photos = {};
+  function getPhoto(key, req) {
+    if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return ""; });
+    return Promise.resolve(photos[key]);
+  }
+  const setPhoto = (key, src) => { photos[key] = src; fillPhoto(key, src); };
+  function fillPhoto(key, src) {
+    document.querySelectorAll(`[data-pk="${CSS.escape(key)}"]`).forEach((f) => {
+      if (!src) return f.remove();
+      f.classList.remove("ld"); f.querySelector(".ip").innerHTML = `<img src="${esc(src)}" alt="함께 보낸 사진" onload="this.naturalHeight>this.naturalWidth&&this.closest('.lph').classList.add('mini')">`;
+    });
+  }
+  // 인스탁스 프레임. 아직 없으면 빈 프레임을 먼저 그리고 받아 오는 대로 채움
+  function polaroid(key, req, cls = "") {
+    const has = typeof photos[key] === "string";
+    if (has && !photos[key]) return "";
+    if (!has) getPhoto(key, req).then((src) => fillPhoto(key, src));
+    return `<figure class="lph ${cls}${has ? "" : " ld"}" data-pk="${esc(key)}"><div class="ip">${has ? `<img src="${esc(photos[key])}" alt="함께 보낸 사진" onload="this.naturalHeight>this.naturalWidth&&this.closest('.lph').classList.add('mini')">` : ""}</div></figure>`;
+  }
+
   /* ---------- 미리보기용 가짜 서버 ---------- */
   const Demo = {
     db: {
@@ -125,9 +162,9 @@ window.App = (() => {
         { from: "고선태", body: "대표님 1년 동안 진짜 고생 많으셨어요. 경진대회 준비하면서 새벽마다 단톡 울리던 거 평생 못 잊을 듯 ㅋㅋ", paper: "mint", sticker: "🔥" },
         { from: null, body: "형 덕분에 처음으로 서비스 배포까지 해봤어요. 내년에도 밥 사주세요!!", paper: "lemon", sticker: "🦁" },
         { from: "이윤서", body: "회의 때마다 정리 깔끔하게 해주셔서 늘 감사했어요. 졸업 전까지 자주 봐요 :)", paper: "pink", sticker: "💛" },
-        { from: "임기주", body: "대동제 오픈 전날 밤, 같이 버그 잡던 거 레전드였다", paper: "sky", sticker: "💻" },
+        { from: "임기주", body: "대동제 오픈 전날 밤, 같이 버그 잡던 거 레전드였다", paper: "sky", sticker: "💻", img: "demo-unity" },
         { from: null, body: "멋사 하길 진짜 잘했다고 생각하게 해준 사람. 고마워요", paper: "cream", sticker: "🥹" },
-        { from: "조민준", body: "대상 받은 거 반은 형 덕분임 ㅋㅋ 고생했어", paper: "lilac", sticker: "🎉" },
+        { from: "조민준", body: "대상 받은 거 반은 형 덕분임 ㅋㅋ 고생했어", paper: "lilac", sticker: "🎉", img: "demo-chak" },
       ],
     },
     reveal: new Date("2026-12-28T18:00:00+09:00"),
@@ -136,7 +173,8 @@ window.App = (() => {
       const d = this.db;
       if (action === "login") return { name: "우태호", part: "백엔드", assigned: d.assigned, sent: d.sent, revealAt: this.reveal.toISOString(), revealed: d.revealed };
       if (action === "write") {
-        const i = d.sent.findIndex((m) => m.to === p.to); const row = { to: p.to, body: p.body, paper: p.paper, sticker: p.sticker, anonymous: !!p.anonymous };
+        d.imgs = d.imgs || {}; if (p.img !== undefined) d.imgs[p.to] = p.img;
+        const i = d.sent.findIndex((m) => m.to === p.to); const row = { to: p.to, body: p.body, paper: p.paper, sticker: p.sticker, anonymous: !!p.anonymous, img: !!d.imgs[p.to] };
         if (i >= 0) d.sent[i] = row; else { d.sent.push(row); d.total++; }
         return { ok: true };
       }
@@ -151,11 +189,12 @@ window.App = (() => {
           { name: "임기주", part: "프론트엔드", meta: { text: "대동제 전날 밤 새벽 4시", style: "plain", tx: 50, ty: 50, sticker: "🌙", sx: 30, sy: 30, tone: "ink" } }];
         return d.revealed ? { locked: false, stories: all } : { locked: true, count: all.length };
       }
+      if (action === "letterimg") return { img: p.to ? (d.imgs || {})[p.to] || "" : ({ "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" })[p.id] || "" };
       if (action === "storyimg") return { img: p.name === "우태호" && d.story ? d.story.img : "" };
       throw new Error("unknown");
     },
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();
