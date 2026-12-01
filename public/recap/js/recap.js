@@ -33,6 +33,15 @@
     if (cur && cur.story && cur.story.name === st.name && $("#story").classList.contains("on")) draw();
   }
 
+  // 대회 장: 인스탁스 와이드 폴라로이드에 단체 사진. 사진이 아직 없으면 정식 버전에선 숨기고, QA에서만 빈 프레임
+  const instaxOk = {};
+  function instax(s) {
+    if (!s.instax || instaxOk[s.instax] === false && !App.CFG.QA) return "";
+    const miss = instaxOk[s.instax] === false;
+    return `<figure class="instax${miss ? " empty" : ""}" style="--tilt:${Number(s.tilt) || -2}deg">
+      ${miss ? `<div class="ip"><span>사진 자리 · ${esc(s.instax.split("/").pop())}</span></div>` : `<div class="ip"><img src="${esc(s.instax)}" alt="" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div>`}</figure>`;
+  }
+  App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   function draw() {
     const st = $("#story"), s = list[i];
     clearTimeout(timer); paused = false;
@@ -57,7 +66,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${esc(s.sub)}</div>` : ""}${parts}${miles}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l) => `<span class="sl">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
     const sl = st.querySelector('.slide[data-fx="1"]'); if (sl) confetti(sl);
     const sw = st.querySelector('.slide[data-fx="2"]'); if (sw) swarm(sw);
