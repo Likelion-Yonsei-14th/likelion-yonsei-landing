@@ -281,11 +281,11 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 @keyframes pmOut{to{opacity:0}}
 @keyframes pmIn{to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.pm .parts:not(.plabels),.pm .parts div,.pm .pb,.pm .parts em,.pm .plabels span,.pwrap.pm+.plegend,.pone b,.pone span{animation-duration:0s!important;animation-delay:0s!important}}
-/* 이정표: 10 세션 · 1 단체 프로젝트 · 2 해커톤 — 숫자만큼 칸이 차례로 켜짐 */
+/* 이정표(크기는 화면이 아니라 이정표 칸 폭 기준 → 데스크톱 카드에서도 10이 안 쪼개짐): 10 세션 · 1 단체 프로젝트 · 2 해커톤 — 숫자만큼 칸이 차례로 켜짐 */
 .slide .bg:has(+ .miles){font-size:clamp(34px,9vw,64px)}
-.miles{margin-top:30px;display:grid;gap:22px;max-width:520px}
-.ml{display:grid;grid-template-columns:clamp(72px,22vw,120px) 1fr;align-items:center;gap:14px;opacity:0;transform:translateY(14px);animation:mlIn .6s calc(.35s + var(--r) * .55s) cubic-bezier(.22,.8,.24,1) forwards}
-.mn{font-size:clamp(56px,17vw,96px);line-height:.9;font-weight:900;letter-spacing:-.05em;color:#ff7710;font-variant-numeric:tabular-nums;text-align:center}
+.miles{margin-top:30px;display:grid;gap:22px;max-width:520px;container-type:inline-size}
+.ml{display:grid;grid-template-columns:clamp(72px,28cqw,128px) 1fr;align-items:center;gap:14px;opacity:0;transform:translateY(14px);animation:mlIn .6s calc(.35s + var(--r) * .55s) cubic-bezier(.22,.8,.24,1) forwards}
+.mn{white-space:nowrap;font-size:clamp(48px,20cqw,92px);line-height:.9;font-weight:900;letter-spacing:-.05em;color:#ff7710;font-variant-numeric:tabular-nums;text-align:center}
 .mt p{margin:0;font-size:clamp(17px,4.6vw,22px);font-weight:800}
 .mt small{display:block;font-size:13px;line-height:1.45;opacity:.6;margin-top:3px;white-space:pre-line}
 .mp{display:flex;flex-wrap:wrap;gap:clamp(4px,1.2vw,5px);margin-top:9px}
@@ -441,13 +441,13 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=fcf5464"></script>
-<script src="js/core.js?v=fcf5464"></script>
-<script src="js/home.js?v=fcf5464"></script>
-<script src="js/write.js?v=fcf5464"></script>
-<script src="js/inbox.js?v=fcf5464"></script>
-<script src="js/story.js?v=fcf5464"></script>
-<script src="js/recap.js?v=fcf5464"></script>
-<script src="js/main.js?v=fcf5464"></script>
+<script src="config.js?v=8fd9294"></script>
+<script src="js/core.js?v=8fd9294"></script>
+<script src="js/home.js?v=8fd9294"></script>
+<script src="js/write.js?v=8fd9294"></script>
+<script src="js/inbox.js?v=8fd9294"></script>
+<script src="js/story.js?v=8fd9294"></script>
+<script src="js/recap.js?v=8fd9294"></script>
+<script src="js/main.js?v=8fd9294"></script>
 </body>
 </html>
