@@ -5,22 +5,21 @@
   let i = 0, timer = null, roarT = null, list = [];
   const imgs = {}; // 부원 스토리 사진 캐시 (이름 → data URL)
 
-  // 리캡 마지막 장 앞에 'RECAP'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
-  const RECAP0 = { tone: "ink", kicker: "RECAP", big: "사진 한 장으로\n남기는 14기", sub: "각자 꾸민 한 장은 우리의 마지막 날 이 자리에서 함께 열려요.", mine: true };
-  // 처음부터 RECAP 자리를 넣어 두어, 서버 응답 뒤에 진행 막대 칸 수가 바뀌지 않게
+  // 공개 후에는 리캡 마지막 장 앞에 부원들의 '나만의 리캡'을 끼워 넣고, 안내 장(아이폰 두 대)은 뺌.
+  // 공개 전·로그인 전에는 recap.json 의 안내 장만 보임
   function withExtra(extra) {
-    const base = S.recap.slice(), last = base[base.length - 1]?.cta ? base.pop() : null;
+    const base = S.recap.filter((x) => !(extra.length && x.phones)), last = base[base.length - 1]?.cta ? base.pop() : null;
     return [...base, ...extra, ...(last ? [last] : [])];
   }
   async function build() {
-    let extra = [{ ...RECAP0 }];
+    let extra = [];
     if (S.me) {
       try {
         const j = await post("stories", { code: S.code });
         if (!j.locked && j.stories.length) {
           const shuffled = j.stories.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
           extra = [{ tone: "orange", kicker: "RECAP", big: `${shuffled.length}명이\n남긴 14기`, sub: "한 장씩 넘겨 보세요." }, ...shuffled.map((st) => ({ story: st }))];
-        } else if (j.locked) extra[0].big = `${j.count}명이\n한 장씩 꾸몄어요`;
+        }
       } catch {}
     }
     return withExtra(extra);
@@ -211,7 +210,7 @@
   App.startStory = () => {
     if (!S.recap.length) return;
     if (!S.stats) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
-    i = 0; list = withExtra([RECAP0]); const st = $("#story"); st.classList.add("on"); draw();
+    i = 0; list = withExtra([]); const st = $("#story"); st.classList.add("on"); draw();
     build().then((l) => { // 지금 보는 장은 그대로 두고 목록만 교체. 칸 수가 바뀔 때(공개 후 부원 스토리)만 다시 그림
       const cur = list[i], k = l.indexOf(cur), changed = l.length !== list.length || k < 0;
       list = l; if (k >= 0) i = k;
