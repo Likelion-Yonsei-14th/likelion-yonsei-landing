@@ -65,7 +65,7 @@
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
-      <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
+      <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
@@ -184,7 +184,7 @@
   function drawStory(st, x) {
     const img = imgs[x.name];
     st.className = "story on t-ink";
-    st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>
+    st.innerHTML = `${bars()}<button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
       <div class="slide t-ink sv" aria-live="polite"><div class="sv-who"><b>${esc(x.name)}</b><span>${esc(x.part)}</span></div>
       ${img === undefined || (img === "" && !x.meta.text) ? `<div class="sv-load" role="status" aria-label="사진 불러오는 중"><div class="spin"></div></div>` : App.storyHTML(x.meta, img)}</div>`;
     loadImg(x); loadImg(list[i + 1] && list[i + 1].story); tick(); paint();
@@ -198,6 +198,9 @@
   }
   // 다음 장 사진을 미리 받아 두어 넘길 때 깜빡이지 않게
   const preload = () => { const n = list[i + 1]; if (n && n.img) new Image().src = n.img; if (n && n.story) loadImg(n.story); };
+  // 노트북: 카드 양옆 이전·다음 화살표 (모바일은 화면 탭으로 넘김, CSS에서 숨김)
+  const CV = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const navs = () => `<button class="snav l" data-d="-1" aria-label="이전 장"${i ? "" : " disabled"}>${CV("M15 5l-7 7 7 7")}</button><button class="snav r" data-d="1" aria-label="다음 장"${i < list.length - 1 ? "" : " disabled"}>${CV("M9 5l7 7-7 7")}</button>`;
   const next = () => { if (i < list.length - 1) { i++; draw(); } };
   const prev = () => { if (i > 0) { i--; draw(); } };
 
@@ -214,8 +217,11 @@
     st.onclick = (e) => {
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
+      const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
       if (e.target.closest("[data-go]")) return;
-      e.clientX < st.clientWidth * 0.3 ? prev() : next();
+      // 카드 기준 왼쪽 30%는 이전 장 (노트북에선 카드가 가운데 작게 떠 있어 화면 기준이면 카드 안 클릭이 전부 '다음'이 됨)
+      const r = (st.querySelector(".slide") || st).getBoundingClientRect();
+      e.clientX < r.left + r.width * 0.3 ? prev() : next();
     };
   };
   App.stopStory = (goHome) => {
