@@ -251,7 +251,9 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 .slide:has(.sl-ph){justify-content:flex-end;padding-bottom:max(10vh,56px)}
 .slide .sl-ph{inset:0 0 40% 0;perspective:1200px;z-index:0;-webkit-mask-image:radial-gradient(80% 80% at 50% 55%,#000 45%,transparent 90%);mask-image:radial-gradient(80% 80% at 50% 55%,#000 45%,transparent 90%)}
 .slide .sl-ph .ph3{width:min(37%,200px);opacity:.9;top:55%}.slide .sl-ph .ph3-0{--x:-100%}.slide .sl-ph .ph3-1{--x:2%;top:59%}
-.slide:has(.sl-ph)>*:not(.sl-ph){position:relative;z-index:1}
+.slide:has(.sl-ph)>*:not(.sl-ph):not(.cr){position:relative;z-index:1}
+.ft{margin:72px 0 8px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;text-align:center;opacity:.7}
+.slide>.cr{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;text-align:center;font-size:9px;font-weight:600;letter-spacing:.06em;opacity:.4;pointer-events:none}
 @media(min-width:900px){.slide .sl-ph{inset:0 0 50% 0}.slide .sl-ph .ph3{width:29%;top:54%}.slide .sl-ph .ph3-1{top:58%}}
 /* 아직 안 만들었을 때: 아이폰 두 대가 주인공, 아래에 만들기 버튼 하나 */
 .mp-stage{position:relative;width:100%;height:min(112vw,470px);perspective:1400px;pointer-events:none}
@@ -560,19 +562,20 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
     <a href="#home" data-v="home">HOME</a><a href="#recap" data-v="recap">RECAP</a><a href="#inbox" data-v="inbox">MY PAPER</a>
   </nav>
   <main id="view"></main>
+  <footer class="ft">© 2026 LIKELION YONSEI. All rights reserved.</footer>
 </div>
 
 <div class="veil" id="veil"><div class="sheet" id="sheet"></div></div>
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=3e07871"></script>
-<script src="js/core.js?v=3e07871"></script>
-<script src="js/home.js?v=3e07871"></script>
-<script src="js/write.js?v=3e07871"></script>
-<script src="js/inbox.js?v=3e07871"></script>
-<script src="js/story.js?v=3e07871"></script>
-<script src="js/recap.js?v=3e07871"></script>
-<script src="js/main.js?v=3e07871"></script>
+<script src="config.js?v=e2654fb"></script>
+<script src="js/core.js?v=e2654fb"></script>
+<script src="js/home.js?v=e2654fb"></script>
+<script src="js/write.js?v=e2654fb"></script>
+<script src="js/inbox.js?v=e2654fb"></script>
+<script src="js/story.js?v=e2654fb"></script>
+<script src="js/recap.js?v=e2654fb"></script>
+<script src="js/main.js?v=e2654fb"></script>
 </body>
 </html>
