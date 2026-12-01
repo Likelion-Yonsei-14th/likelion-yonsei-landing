@@ -61,10 +61,9 @@ window.App = (() => {
     write: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(320px,72%)")}${sk("height:16px;width:min(240px,58%);margin-top:12px")}</div>${sk("width:132px;height:58px;border-radius:999px")}</div>
       ${sk("height:14px;width:70px;margin:28px 0 12px")}<div class="grid">${Array.from({ length: 6 }, () => sk("").replace('class="sk"', 'class="sk sk-card"')).join("")}</div>`,
     inbox: () => `<section class="sealed" aria-busy="true"><div class="env">${sk("aspect-ratio:320/232;width:100%;max-width:480px;margin:0 auto;border-radius:14px")}</div>
-      <div>${sk("height:36px;width:min(280px,70%)")}${sk("height:36px;width:min(340px,85%);margin-top:10px")}${sk("height:16px;width:min(300px,75%);margin-top:18px")}
-      <div class="sk-dd">${sk("")}${sk("")}${sk("")}</div></div></section>`,
+      <div>${sk("height:36px;width:min(280px,70%)")}${sk("height:36px;width:min(340px,85%);margin-top:10px")}${sk("height:16px;width:min(300px,75%);margin-top:18px")}</div></section>`,
     mine: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(280px,70%)")}${sk("height:16px;width:min(320px,80%);margin-top:12px")}</div></div>
-      ${sk("aspect-ratio:9/16;width:min(360px,100%);margin:24px auto 0;border-radius:22px")}`,
+      ${sk("aspect-ratio:9/16;width:min(300px,100%);margin:8px auto 0;border-radius:20px")}`,
   };
 
   async function login(code) {
