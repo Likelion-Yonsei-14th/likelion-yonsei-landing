@@ -2,7 +2,7 @@
 (() => {
   const { S, $, esc, post } = App;
   const DUR = 5500;
-  let i = 0, timer = null, list = [];
+  let i = 0, timer = null, roarT = null, list = [];
   const imgs = {}; // 부원 스토리 사진 캐시 (이름 → data URL)
 
   // 리캡 마지막 장 앞에 'RECAP'을 끼워 넣음. 공개 전·로그인 전에는 안내 한 장만
@@ -43,7 +43,7 @@
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   function draw() {
     const st = $("#story"), s = list[i];
-    clearTimeout(timer); paused = false;
+    clearTimeout(timer); clearTimeout(roarT); paused = false;
     const live = S.stats ? S.stats.total : "–";
     const big = esc(String(s.big).replace("__LIVE_TOTAL__", live));
     const max = s.parts ? Math.max(...s.parts.map((p) => p[1])) : 1;
@@ -67,6 +67,8 @@
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
       <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
+    // 어흥: 로고가 울부짖는 순간(CSS 3.05s)에 폰 진동. 진동을 지원하는 기기(안드로이드)에서만, 일시정지 중엔 건너뜀
+    if (s.merge && navigator.vibrate) roarT = setTimeout(() => { if (!paused) navigator.vibrate([70, 50, 140, 40, 70]); }, 3150);
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
     st.querySelectorAll(".sl.fit").forEach((el) => {
       let fs = parseFloat(getComputedStyle(el).fontSize);
@@ -224,7 +226,7 @@
     };
   };
   App.stopStory = (goHome) => {
-    clearTimeout(timer); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
+    clearTimeout(timer); clearTimeout(roarT); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
     if (goHome) location.hash = "home";
     // 사파리에서 주소창을 접으려고 뒤 화면을 스크롤해 둔 상태로 끝나도 홈은 맨 위부터 보이게
     requestAnimationFrame(() => window.scrollTo(0, 0));
