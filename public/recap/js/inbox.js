@@ -27,7 +27,10 @@
     <circle cx="160" cy="128" r="27" fill="url(#wi)" opacity=".9"/>
     <circle cx="160" cy="128" r="27.5" fill="none" stroke="#8c3600" stroke-opacity=".45" stroke-width="2"/>
     <circle cx="160" cy="129" r="28.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>
-    <g transform="translate(160 128) scale(1.18) translate(-18 -18)">
+    <path id="sring" d="M160 128 m-22.6 0 a22.6 22.6 0 1 1 45.2 0 a22.6 22.6 0 1 1 -45.2 0" fill="none"/>
+    <circle cx="160" cy="128" r="17.6" fill="none" stroke="#7a2c00" stroke-opacity=".35" stroke-width=".6"/>
+    <text font-size="5.2" font-weight="800" fill="#7a2c00" fill-opacity=".85" letter-spacing=".2" dominant-baseline="central"><textPath href="#sring" startOffset="0" textLength="140" lengthAdjust="spacing">LIKELION YONSEI · 14TH · LIKELION YONSEI · 14TH ·</textPath></text>
+    <g transform="translate(160 128) scale(.86) translate(-18 -18)">
       <g transform="translate(-.5 -.6)" fill="#fff" opacity=".28">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g>
       <g fill="#7a2c00" opacity=".85">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g></g>
     <ellipse cx="141" cy="104" rx="7" ry="3" fill="#fff" opacity=".35" transform="rotate(-28 146 106)"/></svg>`;
@@ -43,13 +46,23 @@
 
   // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 전체보기 벽)
   let seen = false;
-  window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; data = null; } });
+  // 다시 들어오면 받아 둔 내용으로 바로 그리고(봉투 개봉은 처음부터), 최신 내용은 뒤에서 다시 받아 바뀐 게 있으면 그때 다시 그림
+  let stale = false;
+  window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; stale = true; } });
   document.addEventListener("click", (e) => {
     if (location.hash === "#inbox" && e.target.closest('a[href="#inbox"],[data-go="inbox"]') && seen) { seen = false; App.render(); }
   }, true);
   const who = (m) => (m.from ? "from. " + esc(m.from) : "익명의 사자");
 
+  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
   App.views.inbox = () => {
+    // 공개 전 봉투는 고정된 모양이라 서버를 기다리지 않고 바로 그림. 이름·개수만 도착하면 채움
+    if (!data && Date.now() < revealAt()) {
+      const ph = (w) => `<span class="sk" style="display:inline-block;width:${w};height:.86em;vertical-align:-.06em;border-radius:8px"></span>`;
+      return `<section class="sealed"><div class="env">${envelope(0, false)}</div><div aria-busy="true">
+        <h2>${S.me ? esc(S.me) : ph("3em")}님에게<br>🧡 ${ph("1.4em")}개가 도착했어요</h2>
+        <p class="lead">한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요.</p></div></section>`;
+    }
     if (!data) return App.skel.inbox();
     const n = Number(data.count) || 0;
     const peek = DEMO ? `<button class="toggle" id="peek">미리보기: ${data.locked ? "공개된 뒤 화면 보기" : "공개 전 화면으로"}</button>` : "";
@@ -152,7 +165,17 @@
     if (!data) {
       try { await App.prefetchInbox(); }
       catch (err) { $("#view").innerHTML = `<p class="lead">${esc(err.message || "불러오지 못했어요.")}</p>`; return; }
+      if (location.hash !== "#inbox") return;
       $("#view").innerHTML = App.views.inbox();
+    } else if (stale) {
+      stale = false;
+      const before = JSON.stringify(data);
+      post("inbox", { code: S.code }).then((j) => {
+        if (JSON.stringify(j) === before) return;
+        data = j; photosOf(j);
+        // 봉투를 여는 중이거나 읽는 중이면 화면을 바꾸지 않음
+        if (location.hash === "#inbox" && !$("#reader") && !document.querySelector(".envx.opening")) $("#view").innerHTML = App.views.inbox();
+      }).catch(() => {});
     }
     if (data.locked) tick = setInterval(() => {
       if (location.hash !== "#inbox") return clearInterval(tick);
@@ -165,15 +188,12 @@
     Demo.db.revealed = !Demo.db.revealed; seen = false; data = null; App.render();
   });
   let inflight = null;
+  // 사진은 한 장에 2~3초라, 편지함이 열리면 봉투 여는 동안 뒤에서 미리 받아 둠
+  const photosOf = (j) => { if (!j.locked) (j.messages || []).forEach((m) => m.img && App.getPhoto("id:" + m.img, { id: m.img })); };
   App.prefetchInbox = () => { // 로그인 직후 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
     if (data) return Promise.resolve(data);
-    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => {
-      data = j;
-      // 사진은 한 장에 2~3초라, 편지함이 열리면 봉투 여는 동안 뒤에서 미리 받아 둠
-      if (!j.locked) (j.messages || []).forEach((m) => m.img && App.getPhoto("id:" + m.img, { id: m.img }));
-      return j;
-    }).finally(() => { inflight = null; });
+    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => { data = j; photosOf(j); return j; }).finally(() => { inflight = null; });
     return inflight || Promise.reject(new Error("코드를 다시 입력해 주세요."));
   };
-  App.resetInbox = () => { data = null; inflight = null; };
+  App.resetInbox = () => { data = null; inflight = null; stale = false; };
 })();
