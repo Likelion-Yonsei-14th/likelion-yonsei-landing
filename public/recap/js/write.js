@@ -55,10 +55,16 @@
         <path d="M2 3 L32 27 L62 3" fill="#efe3cf" stroke="#dccbaa" stroke-width="1.2"/>
         <g class="sl"><circle cx="32" cy="27" r="7.5" fill="#e8640a"/><circle cx="32" cy="27" r="5" fill="none" stroke="#8c3600" stroke-opacity=".5"/></g></svg></div></div>`;
     }).join("");
-    el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
-      <p class="egg-b"><span class="sr">잠깐, </span><span>우리 15기에서도</span><br>볼 수 있죠?</p>
+    // 운영진에게는 다른 멘트. QA 계정은 볼 때마다 아기사자/운영진 버전을 번갈아 보여 줌
+    const role = (S.members.find((m) => m.name === S.me) || {}).role;
+    const staff = role === "운영진" || (role == null && App.CFG.QA && (App.eggFlip = !App.eggFlip));
+    const msg = staff
+      ? { b: `<span>1년 동안 14기를</span><br>이끌어 줘서 고마워요`, sr: "운영진님, ", ok: "우리 다 같이 수고했어요!🦁" }
+      : { b: `<span>우리 15기에서도</span><br>볼 수 있죠?`, sr: "잠깐, ", ok: "당연하죠!!😍" };
+    el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">${staff ? "운영진님!" : "잠깐!"}</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
+      <p class="egg-b"><span class="sr">${msg.sr}</span>${msg.b}</p>
       <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
-      <button class="b2 pri" id="eggok">당연하죠!!😍</button></div>`;
+      <button class="b2 pri" id="eggok">${msg.ok}</button></div>`;
     el.style.setProperty("--n", n);
     document.body.appendChild(el); document.body.classList.add("lock");
     requestAnimationFrame(() => el.classList.add("on"));
