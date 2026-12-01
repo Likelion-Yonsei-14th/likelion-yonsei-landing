@@ -59,7 +59,7 @@
     const mm = S.members.find((m) => m.name === S.me) || {}, role = mm.note === "대표" ? "대표" : mm.role; // 대표 본인은 '부족한 대표' 멘트 대신 아기사자 버전
     const staff = role === "운영진" || (role == null && App.CFG.QA && (App.eggFlip = !App.eggFlip));
     const msg = staff
-      ? { b: `<span>부족한 대표와</span><br><span>함께해줘서 고마워요.</span><br>우리 자주 봐요!`, sr: "잠깐, ", ok: "우리 다 같이 수고했어요!🦁" }
+      ? { b: `<span>1년 동안</span><br><span>많이 부족한 대표와</span><br>함께해줘서 고마워요.`, sr: "잠깐, ", ok: "우리 자주 봐요!" }
       : { b: `<span>우리 15기에서도</span><br>볼 수 있죠?`, sr: "잠깐, ", ok: "당연하죠!!😍" };
     el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
       <p class="egg-b"><span class="sr">${msg.sr}</span>${msg.b}</p>
