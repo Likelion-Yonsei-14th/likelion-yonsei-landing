@@ -38,6 +38,8 @@ button{cursor:pointer}
 .pen{font-family:"Nanum Pen Script",cursive}
 .demo[hidden],.qa[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--wall);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none}
+/* 아래에서 올라오는 시트(쓰기·코드 입력)가 열려 있으면 버튼을 가리지 않게 위쪽에 */
+body:has(#veil.on) .toast{bottom:auto;top:max(16px,env(safe-area-inset-top))}
 .toast.on{opacity:1}
 .b2[disabled]{opacity:.5;cursor:wait}
 .qa{background:#2f6bff;color:#fff;font-size:13px;text-align:center;padding:7px 12px;font-weight:600}
@@ -141,6 +143,11 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .row .lb{font-size:13px;color:var(--dim);width:48px}
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent}
+/* 터치 범위 넓히기 (보이는 크기는 그대로, 누르는 범위만 44px 안팎) */
+.sw,.stk,nav a{position:relative}
+.sw::after{content:"";position:absolute;inset:-7px}
+.stk::after{content:"";position:absolute;inset:-4px}
+nav a::after{content:"";position:absolute;inset:-6px -2px}
 .sw.on{border-color:var(--ink)}
 .stk{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--wall);font-size:20px}
 .stk-in{width:58px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--wall);text-align:center;font-size:18px}
@@ -220,6 +227,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .slide .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .slide[data-fx="2"] .fx{z-index:0}
 .slide[data-fx="2"]>*:not(.fx){position:relative;z-index:1}
+/* 편지가 글자를 가리지 않게: 글자 뒤쪽만 살짝 어둡게 (편지는 위에서 선명하게 떨어지고 글 근처에선 가라앉음) */
+.slide[data-fx="2"]::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(21,20,19,0) 34%,rgba(21,20,19,.72) 52%,rgba(21,20,19,.8) 100%)}
 .slide[data-fx="2"]>:is(.k,.bg,.sb){text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
 .slide .k{font-size:clamp(15px,2vw,20px);font-weight:700;opacity:.75;margin-bottom:14px}
 .slide .bg{font-size:clamp(44px,9vw,110px);line-height:1;letter-spacing:-.04em;font-weight:900;white-space:pre-line;margin:0}
@@ -421,13 +430,13 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=38ffa28"></script>
-<script src="js/core.js?v=38ffa28"></script>
-<script src="js/home.js?v=38ffa28"></script>
-<script src="js/write.js?v=38ffa28"></script>
-<script src="js/inbox.js?v=38ffa28"></script>
-<script src="js/story.js?v=38ffa28"></script>
-<script src="js/recap.js?v=38ffa28"></script>
-<script src="js/main.js?v=38ffa28"></script>
+<script src="config.js?v=45763a7"></script>
+<script src="js/core.js?v=45763a7"></script>
+<script src="js/home.js?v=45763a7"></script>
+<script src="js/write.js?v=45763a7"></script>
+<script src="js/inbox.js?v=45763a7"></script>
+<script src="js/story.js?v=45763a7"></script>
+<script src="js/recap.js?v=45763a7"></script>
+<script src="js/main.js?v=45763a7"></script>
 </body>
 </html>
