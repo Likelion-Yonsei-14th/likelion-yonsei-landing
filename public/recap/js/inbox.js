@@ -27,7 +27,10 @@
     <circle cx="160" cy="128" r="27" fill="url(#wi)" opacity=".9"/>
     <circle cx="160" cy="128" r="27.5" fill="none" stroke="#8c3600" stroke-opacity=".45" stroke-width="2"/>
     <circle cx="160" cy="129" r="28.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>
-    <g transform="translate(160 128) scale(1.18) translate(-18 -18)">
+    <path id="sring" d="M160 128 m-22.6 0 a22.6 22.6 0 1 1 45.2 0 a22.6 22.6 0 1 1 -45.2 0" fill="none"/>
+    <circle cx="160" cy="128" r="17.6" fill="none" stroke="#7a2c00" stroke-opacity=".35" stroke-width=".6"/>
+    <text font-size="5.2" font-weight="800" fill="#7a2c00" fill-opacity=".85" letter-spacing=".2" dominant-baseline="central"><textPath href="#sring" startOffset="0" textLength="140" lengthAdjust="spacing">LIKELION YONSEI · 14TH · LIKELION YONSEI · 14TH ·</textPath></text>
+    <g transform="translate(160 128) scale(.86) translate(-18 -18)">
       <g transform="translate(-.5 -.6)" fill="#fff" opacity=".28">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g>
       <g fill="#7a2c00" opacity=".85">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g></g>
     <ellipse cx="141" cy="104" rx="7" ry="3" fill="#fff" opacity=".35" transform="rotate(-28 146 106)"/></svg>`;
