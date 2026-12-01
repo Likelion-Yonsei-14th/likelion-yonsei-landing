@@ -27,7 +27,7 @@
       <svg class="pmk" viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke="#b8361a" stroke-width="1.6" opacity=".78">
         <circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="11.5" stroke-width=".8"/>
         <path d="M36 12 q4 -3 8 0 t8 0 t8 0 M36 20 q4 -3 8 0 t8 0 t8 0 M36 28 q4 -3 8 0 t8 0 t8 0"/></g>
-        <text x="20" y="23.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b8361a" opacity=".85">보냄</text></svg></span>`;
+        <text x="20" y="23" text-anchor="middle" font-size="8.6" font-weight="800" fill="#b8361a" opacity=".85" letter-spacing="-.2">14th</text></svg></span>`;
   };
   const card = (n, i, sub, tag, removable) =>
     `<button class="card ${PARTS[part(n)] || "p-cream"} ${S.sent[n] ? "done" : ""}" data-to="${esc(n)}" style="--r:${TILT[i % 7]}deg">

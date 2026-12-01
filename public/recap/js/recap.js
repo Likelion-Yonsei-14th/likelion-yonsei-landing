@@ -52,7 +52,7 @@
     const pm = s.merge ? " pm" : "";
     const parts = s.parts ? `<div class="pwrap${pm}"><div class="parts">${s.parts.map(([, v, staff]) => `<div style="height:${(v / max) * 100}%">${staff != null ? `<i class="pb" style="height:${((v - staff) / v) * 100}%"></i><em>${v}</em>` : v}</div>`).join("")}</div>
       <div class="parts plabels" style="height:auto;margin-top:0">${s.parts.map(([n, v, staff]) => `<span style="flex:1">${esc(n)}${staff != null ? `<small>운영진 ${staff} · 아기사자 ${v - staff}</small>` : ""}</span>`).join("")}</div>
-      ${s.merge ? `<div class="pone" aria-hidden="true"><b><svg viewBox="0 0 36 36" fill="currentColor">${(App.LOGO || []).map((d) => `<path d="${d}"/>`).join("")}</svg></b><span>멋쟁이사자로 성장</span></div>` : ""}</div>
+      ${s.merge ? `<div class="pone" aria-hidden="true"><b><i class="rw"></i><i class="rw"></i><i class="rw"></i><svg viewBox="0 0 36 36" fill="currentColor">${(App.LOGO || []).map((d) => `<path d="${d}"/>`).join("")}</svg><em class="roar">어흥!</em></b><span>우리 모두 멋쟁이사자로 성장!!</span></div>` : ""}</div>
       ${s.parts.some((p) => p[2] != null) ? `<div class="plegend"><span><b></b>운영진</span><span><b class="lt2"></b>아기사자</span></div>` : ""}` : "";
     // miles: [[숫자, 이름, 설명]] — 이정표. 숫자만큼 칸이 차례로 켜짐
     let mi = 0;
@@ -65,7 +65,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
     st.querySelectorAll(".sl.fit").forEach((el) => {
