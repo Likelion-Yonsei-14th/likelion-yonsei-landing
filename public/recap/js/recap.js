@@ -40,7 +40,7 @@
       <div class="ip"><img src="${esc(s.instax)}" alt="" draggable="false" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div></figure>`;
     // egg: 사진을 손으로 들어 올리면 밑에 숨겨 둔 쿠폰이 보임 (이스터에그)
     if (!s.egg) return fig;
-    return `<div class="ixw"><div class="ixeg" aria-hidden="true"><span class="eg-stub">No.14</span><span class="eg-body"><small>이스터에그 발견!</small><b>${esc(s.egg)}</b><small>캡처해서 대표에게 보내 주세요</small></span></div>${fig}</div>`;
+    return `<div class="ixw"><div class="ixeg" aria-hidden="true"><span class="eg-stub">No.14</span><span class="eg-body"><small>이스터에그 발견! 선착순 3명</small><b>${esc(s.egg)}</b><small>캡처해서 대표에게 카톡 주세요</small></span></div>${fig}</div>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   // 내 롤링페이퍼는 공개 시각(12/28 18:00) 전에는 막아 둠
