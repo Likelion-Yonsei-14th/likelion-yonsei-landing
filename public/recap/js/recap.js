@@ -62,7 +62,7 @@
       <b class="mn">${n}</b><div class="mt"><p>${esc(label)}</p><small>${esc(note || "")}</small>
       <span class="mp">${Array.from({ length: n }, () => `<i style="--k:${mi++}"></i>`).join("")}</span></div></div>`).join("")}</div>` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button>${revealed() ? `<button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button>` : `<button class="b2" disabled aria-disabled="true" style="border-color:#4a453f;opacity:.45;cursor:default">내 롤링페이퍼 · 12월 28일 공개</button>`}</div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
+      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button>${revealed() ? `<button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button>` : `<button class="b2" disabled aria-disabled="true" style="border-color:#4a453f;opacity:.45;cursor:default">내 롤링페이퍼</button>`}</div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
