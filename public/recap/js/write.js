@@ -91,7 +91,7 @@
   };
 
   function picker() {
-    const pool = () => S.members.filter((m) => m.name !== S.me && !S.assigned.includes(m.name) && !S.extra.includes(m.name));
+    const pool = () => S.members.filter((m) => m.rp !== false && m.name !== S.me && !S.assigned.includes(m.name) && !S.extra.includes(m.name));
     openSheet(`<h3>누구에게 더 쓸까요?</h3><p class="hint">필수 ${REQUIRED}명 말고도 고마운 사람이 있다면 추가해 주세요.</p>
       <input class="srch" id="q" placeholder="이름 검색" aria-label="이름 검색"><div class="plist" id="pl"></div>
       <div class="foot"><button class="b2" data-close>닫기</button></div>`);
