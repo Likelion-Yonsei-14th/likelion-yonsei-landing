@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://www.likelion-yonsei.com/recap/og.png">
 <meta property="og:image:width" content="800"><meta property="og:image:height" content="400">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#151413">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%81%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,6 +224,8 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .slide .sp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 .slide.ph::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72) 100%)}
 .slide.ph{isolation:isolate}
+/* 좁은 화면(갤럭시 360px)에서 마지막 한 단어만 떨어지는 줄바꿈 방지 */
+.slide .sb .sl{display:block;text-wrap:balance}.slide .bg,.egg-b,.egg-s{text-wrap:balance}.lead,.sec{text-wrap:pretty}
 /* 인스탁스 와이드: 사진 99×62mm, 위·옆 테두리는 얇고 아래는 두꺼움. 사진은 현상되듯 하얗게 떠올랐다 선명해짐 */
 .instax{margin:0 0 clamp(18px,4.5vh,34px);width:max(200px,min(100%,380px,calc((100svh - 390px) * 1.25)));background:#fbfaf6;padding:3.6% 4% 13%;border-radius:3px;transform:rotate(var(--tilt));box-shadow:0 1px 2px rgba(0,0,0,.18),0 14px 30px -10px rgba(0,0,0,.45);animation:ixIn .7s cubic-bezier(.2,.8,.25,1) both}
 .instax .ip{aspect-ratio:99/62;overflow:hidden;background:#1d1b19;position:relative}
@@ -439,13 +442,13 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=35aad64"></script>
-<script src="js/core.js?v=35aad64"></script>
-<script src="js/home.js?v=35aad64"></script>
-<script src="js/write.js?v=35aad64"></script>
-<script src="js/inbox.js?v=35aad64"></script>
-<script src="js/story.js?v=35aad64"></script>
-<script src="js/recap.js?v=35aad64"></script>
-<script src="js/main.js?v=35aad64"></script>
+<script src="config.js?v=a569b89"></script>
+<script src="js/core.js?v=a569b89"></script>
+<script src="js/home.js?v=a569b89"></script>
+<script src="js/write.js?v=a569b89"></script>
+<script src="js/inbox.js?v=a569b89"></script>
+<script src="js/story.js?v=a569b89"></script>
+<script src="js/recap.js?v=a569b89"></script>
+<script src="js/main.js?v=a569b89"></script>
 </body>
 </html>
