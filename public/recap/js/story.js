@@ -27,8 +27,8 @@
   /* ---------- 내 카드 화면 ---------- */
   // 아직 안 만든 사람에게: 뒤에 '다른 사람들이 올린 스토리' 느낌의 아이폰 두 대를 사선으로 은은하게
   const DEMO_STORIES = [
-    { img: "img/recap/mt.jpg", name: "대표님", part: "", meta: { text: "처음으로 다 같이\n웃던 밤", style: "dark", size: 1.05, tx: 50, ty: 76, sticker: "🥹", sx: 78, sy: 18, tone: "ink" } },
-    { img: "img/recap/sinchonthon.jpg", name: "대표님", part: "", meta: { text: "신촌톤 밤샘 성공", style: "light", size: 1, tx: 50, ty: 24, sticker: "🔥", sx: 24, sy: 70, tone: "orange" } },
+    { img: "img/recap/mt.jpg", name: "15기", part: "", meta: { text: "처음으로 다 같이\n웃던 밤", style: "dark", size: 1.05, tx: 50, ty: 76, sticker: "🥹", sx: 78, sy: 18, tone: "ink" } },
+    { img: "img/recap/sinchonthon.jpg", name: "화이팅", part: "", meta: { text: "신촌톤 밤샘 성공", style: "light", size: 1, tx: 50, ty: 24, sticker: "🔥", sx: 24, sy: 70, tone: "orange" } },
   ];
   const phone = (d, i) => `<div class="ph3 ph3-${i}"><div class="ph3-scr">${App.storyHTML(d.meta, d.img)}
       <div class="ph3-bars"><i></i><i></i><i></i></div><div class="ph3-who"><b>${esc(d.name)}</b><span>${esc(d.part)}</span></div></div></div>`;

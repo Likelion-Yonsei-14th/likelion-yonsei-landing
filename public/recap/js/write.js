@@ -157,6 +157,7 @@
         if (phNew !== undefined) App.setPhoto("to:" + to, phNew);
         S.sent[to] = { to, body, paper: draft.paper, sticker: draft.sticker, anonymous: draft.anonymous, img: phNew === undefined ? hadImg : !!phNew };
         if (isNew && S.stats) S.stats.total++;
+        App.cacheMe();
         store.del(dkey(to)); App.onSheetClose = null;
         closeSheet(); App.render();
         const all = S.assigned.every((n) => S.sent[n]);
@@ -166,7 +167,7 @@
     const d = $("#del");
     if (d) d.onclick = async () => {
       d.disabled = true;
-      try { await post("delete", { code: S.code, to }); delete S.sent[to]; if (S.stats) S.stats.total--; store.del(dkey(to)); App.onSheetClose = null; closeSheet(); App.render(); toast("지웠어요"); }
+      try { await post("delete", { code: S.code, to }); delete S.sent[to]; App.cacheMe(); if (S.stats) S.stats.total--; store.del(dkey(to)); App.onSheetClose = null; closeSheet(); App.render(); toast("지웠어요"); }
       catch (err) { $("#werr").textContent = err.message; d.disabled = false; }
     };
   }

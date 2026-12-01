@@ -11,10 +11,11 @@
     ["데모데이 스피치 최고였어!", "박수 담당", "p-lilac", "🎉", 50, 68, 4],
   ];
 
+  // 공개일은 정해져 있어 서버를 기다리지 않고 바로 계산
+  const isOpen = () => !!(S.stats && S.stats.revealed) || Date.now() >= App.revealAt();
   const dday = () => {
-    if (!S.stats) return `<i class="sk" style="display:inline-block;width:2.4em;height:.8em;vertical-align:middle"></i>`;
-    const d = Math.ceil((new Date(S.stats.revealAt) - new Date()) / 864e5);
-    return S.stats.revealed ? "공개" : d > 0 ? `D-${d}` : "D-DAY";
+    const d = Math.ceil((App.revealAt() - new Date()) / 864e5);
+    return isOpen() ? "공개" : d > 0 ? `D-${d}` : "D-DAY";
   };
 
   const KNUM = { 3: "세 사람", 4: "네 사람", 5: "다섯 사람", 6: "여섯 사람", 7: "일곱 사람", 8: "여덟 사람" };
@@ -32,7 +33,7 @@
       `<div class="note ${p}" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${esc(t)}<span class="who">${esc(w)}</span><span class="st">${s}</span></div>`).join("");
     return `<section class="home">
       <div class="hero"><h1>14기,<br>정말 <em>수고했어요</em></h1>
-        <div class="dd1"><b>${dday()}</b><span>${S.stats?.revealed ? "지금 열어 보세요" : "공개까지"}</span></div></div>
+        <div class="dd1"><b>${dday()}</b><span>${isOpen() ? "지금 열어 보세요" : "공개까지"}</span></div></div>
       <div class="hcopy"><p class="lead">한 해 동안 아껴 둔 말을 ${KNUM[REQUIRED] || REQUIRED + "명"}에게 건네 주세요. 모두 전하고 나면, 마음이 닿는 누구에게든 이어서 쓸 수 있습니다. 모든 편지는 우리의 마지막 날, 그 자리에서 함께 열립니다.</p>
       <div class="acts">
         <button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">${ICON.go}</span></button>

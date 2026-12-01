@@ -35,12 +35,26 @@
 
   (async () => {
     $("#demo").hidden = !App.DEMO;
-    const stats = App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 숫자는 처음부터 병렬로
+    // 숫자는 지난번 값으로 먼저 보여 주고, 처음부터 병렬로 새로 받음
+    S.stats = App.store.get("stats") || null;
+    const stats = App.getStats().then((st) => { S.stats = st; App.store.set("stats", st); }).catch(() => {});
+    // 지난번 로그인 정보가 있으면 바로 로그인된 화면으로 그리고, 로그인은 뒤에서 새로 확인
+    const cached = S.code && App.store.get("me");
+    if (cached) { try { App.applyLogin(cached); } catch { App.store.del("me"); } }
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
     // 저장된 코드가 있으면 로그인을 기다리지 않고 내 롤링페이퍼·나만의 리캡도 동시에 받기 시작 (각 요청이 코드를 스스로 확인)
     if (S.code) { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }
-    if (S.code && !S.me) { // 로그인은 뒤에서: 화면은 바로 그리고, 끝나면 다시 그림
-      App.authPending = App.login(S.code).catch(() => App.logout()).finally(() => { App.authPending = null; if (location.hash !== "#recap") App.render(); });
+    if (S.code) { // 로그인은 뒤에서: 화면은 바로 그리고, 끝나면 다시 그림
+      const hadMe = !!S.me;
+      const p = App.login(S.code).catch((err) => {
+        // 코드가 틀린 경우에만 로그아웃. 잠깐 인터넷이 끊긴 정도로는 로그인을 풀지 않음
+        if (/코드/.test(err && err.message || "")) App.logout();
+      }).finally(() => {
+        App.authPending = null;
+        // 편지를 쓰는 중(시트 열림)이나 리캡 중에는 화면을 갈아엎지 않음
+        if (location.hash !== "#recap" && !$("#veil").classList.contains("on")) App.render();
+      });
+      if (!hadMe) App.authPending = p;
     }
     // 주소로 바로 들어왔을 때(첫 화면): 리캡부터 쭉 보여 주고, 끝나면 홈으로
     if (!location.hash) { history.replaceState(null, "", "#recap"); App.introRecap = true; }

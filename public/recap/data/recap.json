@@ -91,9 +91,10 @@
    "tone": "cream",
    "kicker": "8월 29일",
    "big": "2026 신촌톤",
-   "sub": "중앙해커톤 나흘 뒤, 다시 해커톤.\n신촌 대학 사자들과 한 번 더 달렸어요.",
+   "sub": "MYONGJI × SOGANG × YONSEI × EWHA × HONGIK\n중앙해커톤 나흘 뒤, 다시 해커톤.\n명지·서강·이화·홍익 아기사자들과 한 번 더 달렸어요.",
    "instax": "img/recap/sinchonthon.jpg",
-   "tilt": 1
+   "tilt": 1,
+   "fit": 0
   },
   {
    "tone": "orange",
