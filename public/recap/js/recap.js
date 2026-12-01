@@ -36,8 +36,11 @@
   const instaxOk = {};
   function instax(s) {
     if (!s.instax || instaxOk[s.instax] === false) return "";
-    return `<figure class="instax" style="--tilt:${s.tilt != null ? Number(s.tilt) : -1}deg">
-      <div class="ip"><img src="${esc(s.instax)}" alt="" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div></figure>`;
+    const fig = `<figure class="instax" style="--tilt:${s.tilt != null ? Number(s.tilt) : -1}deg">
+      <div class="ip"><img src="${esc(s.instax)}" alt="" draggable="false" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div></figure>`;
+    // egg: 사진을 손으로 들어 올리면 밑에 숨겨 둔 쿠폰이 보임 (이스터에그)
+    if (!s.egg) return fig;
+    return `<div class="ixw"><div class="ixeg" aria-hidden="true"><span class="eg-stub">No.14</span><span class="eg-body"><small>이스터에그 발견! 선착순 3명</small><b>${esc(s.egg)}</b><small>캡처해서 대표에게 카톡 주세요</small></span></div>${fig}</div>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   // 내 롤링페이퍼는 공개 시각(12/28 18:00) 전에는 막아 둠
@@ -68,6 +71,7 @@
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
       <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
     preload(); tick(); paint();
+    eggDrag(st);
     // merge: 합쳐진 검은 막대 자리에서 검은 바탕이 화면 전체로 퍼짐 — 시작 모양을 막대 상자 위치에 맞춤
     const fl = st.querySelector(".pflood"), pb = st.querySelector(".pm .parts:not(.plabels)");
     if (fl && pb) {
@@ -162,6 +166,34 @@
     fx = requestAnimationFrame(step);
   } // 이스터에그 등 다른 화면에서도 사용
 
+  // 이스터에그 사진 끌기: 누르는 동안 재생을 멈추고 사진을 손가락에 붙여 움직임.
+  // 조금만 움직였으면 제자리로, 충분히 끌었으면 그 자리에 두고 밑의 쿠폰을 보여 줌
+  let eggT = 0;
+  function eggDrag(st) {
+    const w = st.querySelector(".ixw"), f = w && w.querySelector(".instax"); if (!f) return;
+    let sx = 0, sy = 0, ox = 0, oy = 0, dx = 0, dy = 0, was = false;
+    f.onpointerdown = (e) => {
+      e.preventDefault(); f.setPointerCapture(e.pointerId);
+      sx = e.clientX; sy = e.clientY; was = paused; setPaused(true); f.classList.add("up");
+    };
+    f.onpointermove = (e) => {
+      if (!f.hasPointerCapture(e.pointerId)) return;
+      dx = ox + e.clientX - sx; dy = oy + e.clientY - sy;
+      f.style.translate = `${dx}px ${dy}px`; f.style.rotate = `${Math.max(-14, Math.min(14, dx / 12))}deg`;
+    };
+    f.onpointerup = f.onpointercancel = () => {
+      if (!f.classList.contains("up")) return;
+      f.classList.remove("up"); eggT = Date.now();
+      if (Math.hypot(dx, dy) < 48 && !w.classList.contains("found")) {
+        dx = dy = 0; f.style.translate = f.style.rotate = "";
+        if (!was) setPaused(false);
+      } else if (!w.classList.contains("found")) {
+        w.classList.add("found"); if (navigator.vibrate) navigator.vibrate(30);
+      }
+      ox = dx; oy = dy;
+    };
+  }
+
   // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
   let paused = false, tStart = 0, tDur = DUR;
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
@@ -226,7 +258,7 @@
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
       const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
-      if (e.target.closest("[data-go]")) return;
+      if (e.target.closest("[data-go]") || e.target.closest(".ixw .instax") || Date.now() - eggT < 350) return;
       // 카드 기준 왼쪽 30%는 이전 장 (노트북에선 카드가 가운데 작게 떠 있어 화면 기준이면 카드 안 클릭이 전부 '다음'이 됨)
       const r = (st.querySelector(".slide") || st).getBoundingClientRect();
       e.clientX < r.left + r.width * 0.3 ? prev() : next();

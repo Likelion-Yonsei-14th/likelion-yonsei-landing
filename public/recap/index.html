@@ -69,7 +69,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .hero h1{margin:0}
 .dd1{display:flex;flex-direction:column;align-items:flex-end;text-align:right;flex:none;padding-bottom:6px}
 .dd1 b{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-.dd1 span{color:var(--dim);font-size:13px;margin-top:6px}
+.dd1 span{color:var(--dim);font-size:13px;margin-bottom:6px}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 28px}
 .stats div{display:flex;flex-direction:column}
 .stats b{font-size:34px;letter-spacing:-.02em;font-weight:800;line-height:1}
@@ -350,6 +350,19 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 .slide.ar{text-align:right;align-items:flex-end}
 .instax .ip{aspect-ratio:99/62;overflow:hidden;background:#1d1b19;position:relative}
 .instax img{width:100%;height:100%;object-fit:cover;display:block}
+.ixw{position:relative;margin:0 0 clamp(18px,4.5vh,34px);width:max(200px,min(100%,380px,calc((100svh - 390px) * 1.25)))}
+.ixw .instax{position:relative;z-index:1;width:100%;margin:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:translate .5s cubic-bezier(.3,1.35,.5,1),rotate .5s cubic-bezier(.3,1.35,.5,1),scale .2s,box-shadow .2s}
+.ixw .instax img{-webkit-user-drag:none;pointer-events:none}
+.ixw .instax.up{cursor:grabbing;scale:1.04;transition:scale .2s,box-shadow .2s;box-shadow:0 2px 4px rgba(0,0,0,.18),0 30px 50px -12px rgba(0,0,0,.55)}
+.ixeg{position:absolute;left:10%;right:10%;top:22%;bottom:24%;display:flex;text-align:left;background:#ff7710;color:#1a0d00;border-radius:8px;rotate:4deg;translate:4% 10%;box-shadow:0 6px 16px -6px rgba(0,0,0,.4);
+  -webkit-mask:radial-gradient(circle at 26% 0,transparent 7px,#000 7.5px) top/100% 51% no-repeat,radial-gradient(circle at 26% 100%,transparent 7px,#000 7.5px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 26% 0,transparent 7px,#000 7.5px) top/100% 51% no-repeat,radial-gradient(circle at 26% 100%,transparent 7px,#000 7.5px) bottom/100% 51% no-repeat}
+.ixeg .eg-stub{flex:0 0 26%;display:grid;place-items:center;border-right:2px dashed rgba(26,13,0,.45);font-weight:900;font-size:clamp(11px,3vw,13px);letter-spacing:.02em;writing-mode:vertical-rl;rotate:180deg}
+.ixeg .eg-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 6%;min-width:0}
+.ixeg small{font-size:clamp(9.5px,2.5vw,11px);font-weight:700;opacity:.75;white-space:nowrap}
+.ixeg b{font-size:clamp(18px,5.4vw,24px);font-weight:900;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.ixw.found .ixeg{animation:egPop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes egPop{0%{scale:.92}100%{scale:1}}
 @keyframes ixIn{from{opacity:0;transform:translateY(18px) rotate(calc(var(--tilt) * 2.2))}to{opacity:1;transform:rotate(var(--tilt))}}
 @media(prefers-reduced-motion:reduce){.instax{animation:none}}
 .slide.ph .k,.slide.ph .sb{opacity:.92}
@@ -565,7 +578,7 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="wrap">
   <nav>
     <span class="logo">🦁 <span>LIKELION YONSEI <b>14th</b></span></span>
-    <a href="#home" data-v="home">HOME</a><a href="#recap" data-v="recap">RECAP</a><a href="#inbox" data-v="inbox">MY PAPER</a>
+    <a href="#home" data-v="home">HOME</a><a href="#inbox" data-v="inbox">MY PAPER</a><a href="#recap" data-v="recap">RECAP</a>
   </nav>
   <main id="view"></main>
   <footer class="ft">© 2026 LIKELION YONSEI. All rights reserved.</footer>
@@ -575,13 +588,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=fdf6d69"></script>
-<script src="js/core.js?v=fdf6d69"></script>
-<script src="js/home.js?v=fdf6d69"></script>
-<script src="js/write.js?v=fdf6d69"></script>
-<script src="js/inbox.js?v=fdf6d69"></script>
-<script src="js/story.js?v=fdf6d69"></script>
-<script src="js/recap.js?v=fdf6d69"></script>
-<script src="js/main.js?v=fdf6d69"></script>
+<script src="config.js?v=e0e2bc3"></script>
+<script src="js/core.js?v=e0e2bc3"></script>
+<script src="js/home.js?v=e0e2bc3"></script>
+<script src="js/write.js?v=e0e2bc3"></script>
+<script src="js/inbox.js?v=e0e2bc3"></script>
+<script src="js/story.js?v=e0e2bc3"></script>
+<script src="js/recap.js?v=e0e2bc3"></script>
+<script src="js/main.js?v=e0e2bc3"></script>
 </body>
 </html>
