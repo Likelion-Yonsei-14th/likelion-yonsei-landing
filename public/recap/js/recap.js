@@ -66,8 +66,14 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
+      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
     preload(); tick(); paint();
+    // merge: 합쳐진 검은 막대 자리에서 검은 바탕이 화면 전체로 퍼짐 — 시작 모양을 막대 상자 위치에 맞춤
+    const fl = st.querySelector(".pflood"), pb = st.querySelector(".pm .parts:not(.plabels)");
+    if (fl && pb) {
+      const a = fl.parentElement.getBoundingClientRect(), b = pb.getBoundingClientRect();
+      fl.style.cssText = `--t:${b.top - a.top}px;--r:${a.right - b.right}px;--b:${a.bottom - b.bottom}px;--l:${b.left - a.left}px`;
+    }
     // 어흥: 로고가 울부짖는 순간(CSS 3.05s)에 폰 진동. 진동을 지원하는 기기(안드로이드)에서만, 일시정지 중엔 건너뜀
     if (s.merge && navigator.vibrate) roarT = setTimeout(() => { if (!paused) navigator.vibrate([70, 50, 140, 40, 70]); }, 3150);
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
