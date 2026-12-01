@@ -223,6 +223,15 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .slide .sp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 .slide.ph::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72) 100%)}
 .slide.ph{isolation:isolate}
+/* 인스탁스 와이드: 사진 99×62mm, 위·옆 테두리는 얇고 아래는 두꺼움. 사진은 현상되듯 하얗게 떠올랐다 선명해짐 */
+.instax{margin:0 0 clamp(18px,4.5vh,34px);width:max(200px,min(100%,380px,calc((100svh - 390px) * 1.25)));background:#fbfaf6;padding:3.6% 4% 13%;border-radius:3px;transform:rotate(var(--tilt));box-shadow:0 1px 2px rgba(0,0,0,.18),0 14px 30px -10px rgba(0,0,0,.45);animation:ixIn .7s cubic-bezier(.2,.8,.25,1) both}
+.instax .ip{aspect-ratio:99/62;overflow:hidden;background:#1d1b19;position:relative}
+.instax img{width:100%;height:100%;object-fit:cover;display:block;animation:ixDev 2.2s .35s ease-out both}
+.instax.empty .ip{background:repeating-linear-gradient(135deg,#e7e2d8 0 10px,#efebe3 10px 20px);display:grid;place-items:center}
+.instax.empty span{font-size:12px;font-weight:700;color:#8a8273}
+@keyframes ixIn{from{opacity:0;transform:translateY(18px) rotate(calc(var(--tilt) * 2.2))}to{opacity:1;transform:rotate(var(--tilt))}}
+@keyframes ixDev{from{filter:brightness(2.4) saturate(0) contrast(.6)}to{filter:none}}
+@media(prefers-reduced-motion:reduce){.instax,.instax img{animation:none}}
 .slide.ph .k,.slide.ph .sb{opacity:.92}
 .slide .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .slide[data-fx="2"] .fx{z-index:0}
@@ -430,13 +439,13 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=45763a7"></script>
-<script src="js/core.js?v=45763a7"></script>
-<script src="js/home.js?v=45763a7"></script>
-<script src="js/write.js?v=45763a7"></script>
-<script src="js/inbox.js?v=45763a7"></script>
-<script src="js/story.js?v=45763a7"></script>
-<script src="js/recap.js?v=45763a7"></script>
-<script src="js/main.js?v=45763a7"></script>
+<script src="config.js?v=e7d2eee"></script>
+<script src="js/core.js?v=e7d2eee"></script>
+<script src="js/home.js?v=e7d2eee"></script>
+<script src="js/write.js?v=e7d2eee"></script>
+<script src="js/inbox.js?v=e7d2eee"></script>
+<script src="js/story.js?v=e7d2eee"></script>
+<script src="js/recap.js?v=e7d2eee"></script>
+<script src="js/main.js?v=e7d2eee"></script>
 </body>
 </html>
