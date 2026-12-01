@@ -75,7 +75,8 @@ window.App = (() => {
     // 서버에 글이 있는 '추가한 사람'은 다시 목록에 복원
     j.sent.forEach((m) => { if (!S.assigned.includes(m.to) && !S.extra.includes(m.to)) S.extra.push(m.to); });
     store.set("extra", S.extra);
-    setTimeout(() => App.prefetchInbox && App.prefetchInbox(), 0); // 내 롤링페이퍼는 미리 받아 둠
+    // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
+    setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
     return j;
   }
   function logout() { store.del("code"); store.del("extra"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }

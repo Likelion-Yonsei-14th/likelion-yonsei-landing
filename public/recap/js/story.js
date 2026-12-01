@@ -41,12 +41,18 @@
   };
 
   App.after = App.after || {};
+  // 로그인 직후 뒤에서 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
+  let flight = null;
+  App.prefetchMine = () => {
+    if (saved !== undefined) return Promise.resolve();
+    if (!flight && S.code) flight = post("mystory", { code: S.code })
+      .then((j) => { saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null; })
+      .finally(() => { flight = null; });
+    return flight || Promise.reject(new Error("코드를 다시 입력해 주세요."));
+  };
   App.after.mine = async () => {
     if (saved === undefined) {
-      try {
-        const j = await post("mystory", { code: S.code });
-        saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null;
-      } catch (err) { saved = null; toast(err.message || "불러오지 못했어요."); }
+      try { await App.prefetchMine(); } catch (err) { saved = null; toast(err.message || "불러오지 못했어요."); }
       if (location.hash !== "#mine") return;
       $("#view").innerHTML = App.views.mine();
     }
@@ -55,7 +61,7 @@
     if (e) e.onclick = () => open(saved);
     if (d) d.onclick = remove;
   };
-  App.resetMine = () => { saved = undefined; close(true); };
+  App.resetMine = () => { saved = undefined; flight = null; close(true); };
 
   async function remove() {
     if (!confirm("내가 만든 장면을 지울까요?")) return;

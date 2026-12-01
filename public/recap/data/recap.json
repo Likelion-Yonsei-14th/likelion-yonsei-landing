@@ -98,7 +98,7 @@
   {
    "tone": "orange",
    "kicker": "9월 → 11월",
-   "big": "신촌 4개 대학\nAI 창업경진대회",
+   "big": "신촌 대학 연합\nAI 창업경진대회",
    "sub": "15팀 80명이 10주 동안 진짜 매출을 겨룬 대회.\nCHAK · 리뷰잇 · 연학당 3팀이 출전했어요.",
    "instax": "img/recap/startup-competition.jpg",
    "tilt": -2.5,
@@ -116,7 +116,7 @@
   },
   {
    "tone": "cream",
-   "kicker": "지금 이 순간까지",
+   "kicker": "지금 이 순간",
    "big": "__LIVE_TOTAL__개의 🧡",
    "sub": "서로에게 쓴 롤링페이퍼가 쌓이고 있어요.\n우리의 마지막 날 현장에서 열립니다.",
    "live": true
