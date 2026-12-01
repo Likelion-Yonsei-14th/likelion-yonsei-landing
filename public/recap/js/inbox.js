@@ -41,11 +41,6 @@
     <div class="e-seal"><span class="l">${seal}</span></div>
   </div>`;
 
-  const left = () => {
-    const d = Math.max(0, new Date(data.revealAt) - new Date());
-    return [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60];
-  };
-
   // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 전체보기 벽)
   let seen = false;
   window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; data = null; } });
@@ -59,11 +54,9 @@
     const n = Number(data.count) || 0;
     const peek = DEMO ? `<button class="toggle" id="peek">미리보기: ${data.locked ? "공개된 뒤 화면 보기" : "공개 전 화면으로"}</button>` : "";
     if (data.locked) {
-      const [D, H, M] = left();
       return `<section class="sealed"><div class="env">${envelope(n, false)}</div><div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
-        <p class="lead">우리의 마지막 날 현장에서 열립니다. 조금만 기다려 주세요.</p>
-        <div class="dd" id="dd"><div><b>${D}</b><span>일</span></div><div><b>${H}</b><span>시간</span></div><div><b>${M}</b><span>분</span></div></div>${peek}</div></section>`;
+        <p class="lead">한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요.</p>${peek}</div></section>`;
     }
     if (!data.messages.length) return `<h2>${esc(data.name)}님에게 온 편지</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
     if (!seen) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
@@ -163,8 +156,7 @@
     if (data.locked) tick = setInterval(() => {
       if (location.hash !== "#inbox") return clearInterval(tick);
       if (new Date() >= new Date(data.revealAt)) { data = null; clearInterval(tick); return App.render(); } // 공개 시각이 되면 자동으로 열림
-      const dd = $("#dd"); if (dd) dd.querySelectorAll("b").forEach((b, i) => (b.textContent = left()[i]));
-    }, 20000);
+    }, 30000);
   };
 
   document.addEventListener("click", async (e) => {
