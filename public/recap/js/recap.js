@@ -37,7 +37,7 @@
   const instaxOk = {};
   function instax(s) {
     if (!s.instax || instaxOk[s.instax] === false) return "";
-    return `<figure class="instax" style="--tilt:${Number(s.tilt) || -2}deg">
+    return `<figure class="instax" style="--tilt:${s.tilt != null ? Number(s.tilt) : -2}deg">
       <div class="ip"><img src="${esc(s.instax)}" alt="" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div></figure>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
