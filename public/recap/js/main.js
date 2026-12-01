@@ -5,7 +5,9 @@
 
   App.render = () => {
     const v = location.hash.replace("#", "") || "home";
-    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
+    // 쓰기·나만의 리캡은 홈에서 들어가는 화면이라 HOME 에 불을 켬
+    const tab = v === "write" || v === "mine" ? "home" : v;
+    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === tab));
     const view = App.views[v] ? v : "home";
     if (view !== "recap" && App.stopStory) App.stopStory(); // 뒤로 가기 등으로 리캡을 벗어나면 오버레이 닫기
     if (NEED_LOGIN.includes(view) && !S.me) {
