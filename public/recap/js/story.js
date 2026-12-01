@@ -27,8 +27,8 @@
   /* ---------- 내 카드 화면 ---------- */
   // 아직 안 만든 사람에게: 뒤에 '다른 사람들이 올린 스토리' 느낌의 아이폰 두 대를 사선으로 은은하게
   const DEMO_STORIES = [
-    { img: "img/recap/mt.jpg", name: "김예린", part: "기획/디자인", meta: { text: "처음으로 다 같이\n웃던 밤", style: "dark", size: 1.05, tx: 50, ty: 76, sticker: "🥹", sx: 78, sy: 18, tone: "ink" } },
-    { img: "img/recap/sinchonthon.jpg", name: "이정준", part: "프론트엔드", meta: { text: "신촌톤 밤샘 성공", style: "light", size: 1, tx: 50, ty: 24, sticker: "🔥", sx: 24, sy: 70, tone: "orange" } },
+    { img: "img/recap/mt.jpg", name: "대표님", part: "", meta: { text: "처음으로 다 같이\n웃던 밤", style: "dark", size: 1.05, tx: 50, ty: 76, sticker: "🥹", sx: 78, sy: 18, tone: "ink" } },
+    { img: "img/recap/sinchonthon.jpg", name: "대표님", part: "", meta: { text: "신촌톤 밤샘 성공", style: "light", size: 1, tx: 50, ty: 24, sticker: "🔥", sx: 24, sy: 70, tone: "orange" } },
   ];
   const phone = (d, i) => `<div class="ph3 ph3-${i}"><div class="ph3-scr">${App.storyHTML(d.meta, d.img)}
       <div class="ph3-bars"><i></i><i></i><i></i></div><div class="ph3-who"><b>${esc(d.name)}</b><span>${esc(d.part)}</span></div></div></div>`;
@@ -45,7 +45,8 @@
       <section class="mine-p">${saved
         ? `<div class="mp-card">${App.storyHTML(saved.meta, saved.img)}<div class="mp-who"><b>${esc(S.me)}</b><span>${esc(part)}</span></div></div>
            <div class="mp-act"><button class="b2 pri" id="medit">수정하기</button><button class="b2" id="mdel">지우기</button></div>`
-        : `<div class="mp-bg" aria-hidden="true">${DEMO_STORIES.map(phone).join("")}</div><button class="mp-card mp-new" id="mnew"><span class="mp-plus">${I.plus}</span><b>나의 한 장 만들기</b><small>사진 한 장, 한 줄이면 충분해요</small></button>`}
+        : `<div class="mp-stage" aria-hidden="true">${DEMO_STORIES.map(phone).join("")}</div>
+           <button class="b2 pri mp-cta" id="mnew">나만의 리캡 만들기</button>`}
       </section>`;
   };
 

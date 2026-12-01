@@ -250,9 +250,15 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 /* 리캡 '나의 한 장' 안내 장: 위쪽에 아이폰 두 대, 글은 아래로 */
 .slide:has(.sl-ph){justify-content:flex-end;padding-bottom:max(10vh,56px)}
 .slide .sl-ph{inset:0 0 40% 0;perspective:1200px;z-index:0;-webkit-mask-image:radial-gradient(80% 80% at 50% 55%,#000 45%,transparent 90%);mask-image:radial-gradient(80% 80% at 50% 55%,#000 45%,transparent 90%)}
-.slide .sl-ph .ph3{width:min(40%,200px);opacity:.85;top:55%}.slide .sl-ph .ph3-0{--x:-104%}.slide .sl-ph .ph3-1{--x:4%;top:59%}
+.slide .sl-ph .ph3{width:min(37%,200px);opacity:.9;top:55%}.slide .sl-ph .ph3-0{--x:-100%}.slide .sl-ph .ph3-1{--x:2%;top:59%}
 .slide:has(.sl-ph)>*:not(.sl-ph){position:relative;z-index:1}
 @media(min-width:900px){.slide .sl-ph{inset:0 0 50% 0}.slide .sl-ph .ph3{width:29%;top:54%}.slide .sl-ph .ph3-1{top:58%}}
+/* 아직 안 만들었을 때: 아이폰 두 대가 주인공, 아래에 만들기 버튼 하나 */
+.mp-stage{position:relative;width:100%;height:min(112vw,470px);perspective:1400px;pointer-events:none}
+.mp-stage .ph3{opacity:1;width:min(37vw,200px)}.mp-stage .ph3-0{--x:-100%}.mp-stage .ph3-1{--x:2%}
+.mp-cta{width:min(100%,300px);padding:16px 18px;font-size:16px}
+/* 예시 스토리 사진은 편집기 기본값처럼 사진 전체가 보이게(남는 곳은 배경색) */
+.ph3 .sc-img{object-fit:contain}
 @media(max-width:699px){.mine-p .mp-card{width:min(60vw,250px)}.ph3{width:40vw;opacity:.55}.ph3-0{--x:-122%}.ph3-1{--x:22%}}
 @media(min-width:700px){.ph3{width:220px;opacity:.55}.ph3-0{--x:-135%}.ph3-1{--x:35%}}
 @media(prefers-reduced-motion:reduce){.ph3{animation:none}}
@@ -560,13 +566,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=da709cf"></script>
-<script src="js/core.js?v=da709cf"></script>
-<script src="js/home.js?v=da709cf"></script>
-<script src="js/write.js?v=da709cf"></script>
-<script src="js/inbox.js?v=da709cf"></script>
-<script src="js/story.js?v=da709cf"></script>
-<script src="js/recap.js?v=da709cf"></script>
-<script src="js/main.js?v=da709cf"></script>
+<script src="config.js?v=5a4f864"></script>
+<script src="js/core.js?v=5a4f864"></script>
+<script src="js/home.js?v=5a4f864"></script>
+<script src="js/write.js?v=5a4f864"></script>
+<script src="js/inbox.js?v=5a4f864"></script>
+<script src="js/story.js?v=5a4f864"></script>
+<script src="js/recap.js?v=5a4f864"></script>
+<script src="js/main.js?v=5a4f864"></script>
 </body>
 </html>
