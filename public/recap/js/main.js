@@ -33,8 +33,6 @@
 
   (async () => {
     $("#demo").hidden = !App.DEMO;
-    $("#qa").hidden = !App.CFG.QA;
-    if (App.CFG.QA) document.title = "[QA] " + document.title;
     const stats = App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 숫자는 처음부터 병렬로
     try { await App.loadStatic(); } catch { $("#view").innerHTML = `<p class="lead">데이터를 불러오지 못했어요. 새로고침해 주세요.</p>`; return; }
     if (S.code && !S.me) { // 로그인은 뒤에서: 화면은 바로 그리고, 끝나면 다시 그림

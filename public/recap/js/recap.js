@@ -33,13 +33,12 @@
     if (cur && cur.story && cur.story.name === st.name && $("#story").classList.contains("on")) draw();
   }
 
-  // 대회 장: 인스탁스 와이드 폴라로이드에 단체 사진. 사진이 아직 없으면 정식 버전에선 숨기고, QA에서만 빈 프레임
+  // 대회 장: 인스탁스 와이드 폴라로이드에 단체 사진. 사진을 못 불러오면 프레임째 숨김
   const instaxOk = {};
   function instax(s) {
-    if (!s.instax || instaxOk[s.instax] === false && !App.CFG.QA) return "";
-    const miss = instaxOk[s.instax] === false;
-    return `<figure class="instax${miss ? " empty" : ""}" style="--tilt:${Number(s.tilt) || -2}deg">
-      ${miss ? `<div class="ip"><span>사진 자리 · ${esc(s.instax.split("/").pop())}</span></div>` : `<div class="ip"><img src="${esc(s.instax)}" alt="" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div>`}</figure>`;
+    if (!s.instax || instaxOk[s.instax] === false) return "";
+    return `<figure class="instax" style="--tilt:${Number(s.tilt) || -2}deg">
+      <div class="ip"><img src="${esc(s.instax)}" alt="" onerror="App.instaxMiss && App.instaxMiss('${esc(s.instax)}')"></div></figure>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   function draw() {
