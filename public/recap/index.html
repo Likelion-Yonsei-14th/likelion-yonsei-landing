@@ -209,7 +209,8 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .mp{display:grid;justify-items:center;gap:16px;padding-top:8px}
 .mp-card{position:relative;width:min(100%,300px);aspect-ratio:9/16;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 60px -30px rgba(0,0,0,.9)}
 .mp-card>.sc{width:100%;height:100%;border-radius:0}
-.mp-who{position:absolute;top:14px;left:16px;display:flex;gap:6px;align-items:baseline;color:#fff;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.mp-card:not(.mp-new)::after{content:"";position:absolute;inset:0 0 auto;height:72px;background:linear-gradient(rgba(0,0,0,.38),transparent);pointer-events:none}
+.mp-who{z-index:1;position:absolute;top:14px;left:16px;display:flex;gap:6px;align-items:baseline;color:#fff;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .mp-who span{font-size:12px;opacity:.75}
 .mp-new{display:grid;place-content:center;justify-items:center;gap:6px;border:0;color:var(--ink);cursor:pointer;background:radial-gradient(120% 70% at 50% 0%,#3a2414 0%,#1b1613 55%,#151413 100%);transition:transform .2s}
 @media(hover:hover){.mp-new:hover{transform:translateY(-3px)}}
@@ -224,7 +225,6 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .ige-stage{width:var(--cw);flex:none;transform:scale(.97);transition:transform .25s cubic-bezier(.2,.8,.25,1)}
 .ige.on .ige-stage{transform:none}
 .ige .sc{width:100%;border-radius:16px}
-.ige .sc.t-ink{background:#1c1a18}
 .ige-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:12px;z-index:5;pointer-events:none;transition:opacity .15s}
 .ige-top>*{pointer-events:auto}
 .ige-tools{display:flex;gap:8px}
@@ -232,7 +232,7 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .ige-ic svg{width:22px;height:22px}
 @media(hover:hover){.ige-ic:hover{background:rgba(0,0,0,.5)}}
 .ige-tone i{width:22px;height:22px;border-radius:50%;border:2.5px solid #fff;box-sizing:border-box}
-.ige-tone i.t-ink{background:#1c1a18}.ige-tone i.t-orange{background:#ff7710}.ige-tone i.t-cream{background:#fbf3df}.ige-tone i.t-pink{background:#ffd0d8}.ige-tone i.t-mint{background:#c4ebd6}
+.ige-tone i.t-ink{background:#151413}.ige-tone i.t-orange{background:#ff7710}.ige-tone i.t-cream{background:#fbf3df}.ige-tone i.t-pink{background:#ffd0d8}.ige-tone i.t-mint{background:#c4ebd6}
 .ige-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;z-index:2}
 .ige-add{display:grid;justify-items:center;gap:12px;background:none;border:0;color:inherit;cursor:pointer;font:inherit}
 .ige-add span{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 13%,transparent);transition:transform .15s}
@@ -510,13 +510,13 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=56bc8bb"></script>
-<script src="js/core.js?v=56bc8bb"></script>
-<script src="js/home.js?v=56bc8bb"></script>
-<script src="js/write.js?v=56bc8bb"></script>
-<script src="js/inbox.js?v=56bc8bb"></script>
-<script src="js/story.js?v=56bc8bb"></script>
-<script src="js/recap.js?v=56bc8bb"></script>
-<script src="js/main.js?v=56bc8bb"></script>
+<script src="config.js?v=bf90fb3"></script>
+<script src="js/core.js?v=bf90fb3"></script>
+<script src="js/home.js?v=bf90fb3"></script>
+<script src="js/write.js?v=bf90fb3"></script>
+<script src="js/inbox.js?v=bf90fb3"></script>
+<script src="js/story.js?v=bf90fb3"></script>
+<script src="js/recap.js?v=bf90fb3"></script>
+<script src="js/main.js?v=bf90fb3"></script>
 </body>
 </html>

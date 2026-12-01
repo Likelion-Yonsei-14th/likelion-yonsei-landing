@@ -97,8 +97,8 @@
         <div class="ige-top"><button class="ige-ic" id="iclose" aria-label="닫기">${I.close}</button>
           <div class="ige-tools"><button class="ige-ic ige-aa" id="itext" aria-label="글 쓰기">Aa</button>
             <button class="ige-ic" id="istk" aria-label="스티커">${I.sticker}</button>
-            ${img ? `<button class="ige-ic" id="iphoto" aria-label="사진 바꾸기">${I.photo}</button>`
-                  : `<button class="ige-ic ige-tone" id="itone" aria-label="배경 색 바꾸기"><i class="t-${m.tone}"></i></button>`}</div></div>
+            ${img ? `<button class="ige-ic" id="iphoto" aria-label="사진 바꾸기">${I.photo}</button>` : ""}
+            <button class="ige-ic ige-tone" id="itone" aria-label="배경 색 바꾸기"><i class="t-${m.tone}"></i></button></div></div>
         <div class="ige-trash" id="itrash">${I.trash}</div>
       </div></div>
       <div class="ige-bot">${img ? `<button class="ige-pill ghost" id="inoimg">사진 빼기</button>` : "<span></span>"}
@@ -118,10 +118,13 @@
       <div class="ige-stks">${STICKERS.map((s) => `<button data-stk="${s}" class="${ed.meta.sticker === s ? "on" : ""}" aria-label="${s} 스티커">${s}</button>`).join("")}</div>
       ${ed.meta.sticker ? `<button class="ige-unstk" id="iunstk">스티커 빼기</button>` : ""}</div></div>`;
 
-  // 사진 위치: 틀을 꽉 채우는 크기(cover) × zoom, 가운데 기준 이동량(ox, oy)은 틀 크기 대비 비율
+  // 사진 위치: 기본은 사진 전체가 보이는 크기(contain, 남는 곳은 배경색) × zoom, 가운데 기준 이동량(ox, oy)은 틀 크기 대비 비율
+  const TONE_BG = { ink: "#151413", orange: "#ff7710", cream: "#fbf3df", pink: "#ffd0d8", mint: "#c4ebd6" };
+  // 확대는 틀을 꽉 채우는 크기(cover)의 3배까지
+  const maxZoom = () => (ed.iw ? Math.max(9 / ed.iw, 16 / ed.ih) / Math.min(9 / ed.iw, 16 / ed.ih) * 3 : 4);
   function geom(W, H) {
-    const s = Math.max(W / ed.iw, H / ed.ih) * ed.zoom, dw = ed.iw * s, dh = ed.ih * s;
-    const mx = (dw - W) / 2 / W, my = (dh - H) / 2 / H;
+    const s = Math.min(W / ed.iw, H / ed.ih) * ed.zoom, dw = ed.iw * s, dh = ed.ih * s;
+    const mx = Math.abs(dw - W) / 2 / W, my = Math.abs(dh - H) / 2 / H;
     ed.ox = Math.max(-mx, Math.min(mx, ed.ox)); ed.oy = Math.max(-my, Math.min(my, ed.oy));
     return { dw, dh, x: (W - dw) / 2 + ed.ox * W, y: (H - dh) / 2 + ed.oy * H };
   }
@@ -175,7 +178,7 @@
       const r = sc.getBoundingClientRect();
       if (pinch && pts.size === 2) {
         const [a, b] = [...pts.values()];
-        ed.zoom = Math.max(1, Math.min(4, pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); touch(); return place();
+        ed.zoom = Math.max(1, Math.min(maxZoom(), pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d)); touch(); return place();
       }
       if (!drag) return;
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
@@ -203,7 +206,7 @@
       }
       trash.classList.remove("hot");
     };
-    sc.onwheel = (e) => { if (!ed.img || ed.mode) return; e.preventDefault(); ed.zoom = Math.max(1, Math.min(4, ed.zoom - e.deltaY * 0.002)); touch(); place(); };
+    sc.onwheel = (e) => { if (!ed.img || ed.mode) return; e.preventDefault(); ed.zoom = Math.max(1, Math.min(maxZoom(), ed.zoom - e.deltaY * 0.002)); touch(); place(); };
   }
 
   function mode(k) {
@@ -274,8 +277,9 @@
   // 저장: 지금 보이는 그대로 1080x1920으로 잘라 JPEG 압축(용량 넘으면 화질을 조금씩 낮춤)
   function bake() {
     const c = document.createElement("canvas"); c.width = OUT_W; c.height = OUT_H;
-    const g = geom(OUT_W, OUT_H);
-    c.getContext("2d").drawImage(ed.img, g.x, g.y, g.dw, g.dh);
+    const g = geom(OUT_W, OUT_H), x = c.getContext("2d");
+    x.fillStyle = TONE_BG[ed.meta.tone] || TONE_BG.ink; x.fillRect(0, 0, OUT_W, OUT_H); // 사진이 다 안 덮는 곳은 배경색
+    x.drawImage(ed.img, g.x, g.y, g.dw, g.dh);
     for (let q = 0.85; q >= 0.4; q -= 0.08) { const u = c.toDataURL("image/jpeg", q); if (u.length <= MAX_LEN) return u; }
     throw new Error("사진 용량을 줄이지 못했어요. 다른 사진으로 해 볼까요?");
   }
