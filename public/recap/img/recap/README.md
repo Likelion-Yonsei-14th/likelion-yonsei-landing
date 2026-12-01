@@ -8,5 +8,5 @@
 
 인스탁스 프레임(대회 장)
 - 아래 이름으로 넣으면 해당 장 위쪽 폴라로이드에 자동으로 들어가요. 가로 사진(단체사진)이 잘 맞아요(사진 칸 비율 99:62).
-  ideathon.jpg · unity.jpg · central-hackathon.jpg · sinchonthon.jpg · startup-competition.jpg · chak.jpg
+  mt.jpg · ideathon.jpg · unity.jpg · central-hackathon.jpg · sinchonthon.jpg · startup-competition.jpg · chak.jpg
 - 파일이 없으면 정식 버전에선 프레임이 숨겨지고, QA 버전에서만 '사진 자리'가 보여요.
