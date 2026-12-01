@@ -200,6 +200,9 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 .toggle{font-size:13px;color:var(--dim);background:none;border:1px dashed var(--line);border-radius:999px;padding:6px 12px}
 /* recap story */
 .story{position:fixed;inset:0;z-index:30;display:none;user-select:none}
+/* 리캡 보는 동안 뒤 화면이 스크롤되며 비쳐 보이지 않게: 페이지 스크롤·고무줄 튕김 잠금 */
+html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none}
+.story.on{touch-action:manipulation;overscroll-behavior:contain}
 .story.on{display:block}.story .snav{display:none}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:max(8vw,24px);transition:background .35s}
 .t-ink{background:#151413;color:#f4efe8}.t-orange{background:#ff7710;color:#1a0d00}.t-cream{background:#fbf3df;color:#2b2620}.t-pink{background:#ffd0d8;color:#3a1520}.t-mint{background:#c4ebd6;color:#0f3122}.t-sky{background:#cfe4fb;color:#0f2740}
@@ -557,13 +560,13 @@ nav a::after{content:"";position:absolute;inset:-6px -2px}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=a7009df"></script>
-<script src="js/core.js?v=a7009df"></script>
-<script src="js/home.js?v=a7009df"></script>
-<script src="js/write.js?v=a7009df"></script>
-<script src="js/inbox.js?v=a7009df"></script>
-<script src="js/story.js?v=a7009df"></script>
-<script src="js/recap.js?v=a7009df"></script>
-<script src="js/main.js?v=a7009df"></script>
+<script src="config.js?v=da709cf"></script>
+<script src="js/core.js?v=da709cf"></script>
+<script src="js/home.js?v=da709cf"></script>
+<script src="js/write.js?v=da709cf"></script>
+<script src="js/inbox.js?v=da709cf"></script>
+<script src="js/story.js?v=da709cf"></script>
+<script src="js/recap.js?v=da709cf"></script>
+<script src="js/main.js?v=da709cf"></script>
 </body>
 </html>

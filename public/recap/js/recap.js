@@ -225,6 +225,8 @@
       e.clientX < r.left + r.width * 0.3 ? prev() : next();
     };
   };
+  // iOS 사파리는 overflow:hidden 만으로는 손가락으로 끌 때 뒤 페이지가 움직일 수 있어 리캡 위 끌기 자체를 막음 (탭·버튼은 그대로)
+  $("#story").addEventListener("touchmove", (e) => { if ($("#story").classList.contains("on")) e.preventDefault(); }, { passive: false });
   App.stopStory = (goHome) => {
     clearTimeout(timer); clearTimeout(roarT); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
     if (goHome) location.hash = "home";
