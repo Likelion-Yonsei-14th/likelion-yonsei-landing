@@ -59,9 +59,9 @@
     const role = (S.members.find((m) => m.name === S.me) || {}).role;
     const staff = role === "운영진" || (role == null && App.CFG.QA && (App.eggFlip = !App.eggFlip));
     const msg = staff
-      ? { b: `<span>1년 동안 14기를</span><br>이끌어 줘서 고마워요`, sr: "운영진님, ", ok: "우리 다 같이 수고했어요!🦁" }
+      ? { b: `<span>1년 동안 14기를</span><br>이끌어 줘서 고마워요`, sr: "잠깐, ", ok: "우리 다 같이 수고했어요!🦁" }
       : { b: `<span>우리 15기에서도</span><br>볼 수 있죠?`, sr: "잠깐, ", ok: "당연하죠!!😍" };
-    el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">${staff ? "운영진님!" : "잠깐!"}</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
+    el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
       <p class="egg-b"><span class="sr">${msg.sr}</span>${msg.b}</p>
       <p class="egg-s">이제 마음이 닿는 누구에게든 이어서 쓸 수 있어요.</p>
       <button class="b2 pri" id="eggok">${msg.ok}</button></div>`;
