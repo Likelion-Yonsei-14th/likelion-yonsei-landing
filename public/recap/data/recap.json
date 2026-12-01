@@ -123,6 +123,14 @@
   },
   {
    "tone": "ink",
+   "kicker": "그리고 하나 더",
+   "big": "나의 한 장도\n리캡에 함께",
+   "sub": "사진 한 장, 한 줄이면 충분해요.\n우리의 마지막 날, 모두의 장면이 이어서 나와요.",
+   "mine": true,
+   "phones": true
+  },
+  {
+   "tone": "ink",
    "kicker": "Closing Ceremony",
    "big": "LAST\nGROWL 🦁",
    "sub": "17명의 멋쟁이사자들,\n이제 마지막이에요. 14기 안녕",

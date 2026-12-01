@@ -25,6 +25,15 @@
   };
 
   /* ---------- 내 카드 화면 ---------- */
+  // 아직 안 만든 사람에게: 뒤에 '다른 사람들이 올린 스토리' 느낌의 아이폰 두 대를 사선으로 은은하게
+  const DEMO_STORIES = [
+    { img: "img/recap/mt.jpg", name: "김예린", part: "기획/디자인", meta: { text: "처음으로 다 같이\n웃던 밤", style: "dark", size: 1.05, tx: 50, ty: 76, sticker: "🥹", sx: 78, sy: 18, tone: "ink" } },
+    { img: "img/recap/sinchonthon.jpg", name: "이정준", part: "프론트엔드", meta: { text: "신촌톤 밤샘 성공", style: "light", size: 1, tx: 50, ty: 24, sticker: "🔥", sx: 24, sy: 70, tone: "orange" } },
+  ];
+  const phone = (d, i) => `<div class="ph3 ph3-${i}"><div class="ph3-scr">${App.storyHTML(d.meta, d.img)}
+      <div class="ph3-bars"><i></i><i></i><i></i></div><div class="ph3-who"><b>${esc(d.name)}</b><span>${esc(d.part)}</span></div></div></div>`;
+  App.storyPhones = () => DEMO_STORIES.map(phone).join(""); // 리캡 '나의 한 장' 안내 장에서도 사용
+
   let saved; // undefined: 아직 안 불러옴, null: 없음, { meta, img }
   const META0 = () => ({ text: "", style: "plain", size: 1, tx: 50, ty: 50, sticker: "", sx: 72, sy: 24, tone: "ink" });
 
@@ -33,10 +42,10 @@
     const part = (S.members.find((m) => m.name === S.me) || {}).part || "";
     return `<div class="head"><div><h2>나만의 리캡</h2>
         <p class="lead" style="margin:0">${saved ? "우리의 마지막 날, 14기 리캡 끝에 이 장면이 이어서 나와요." : "사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날, 14기 리캡 끝에 모두의 장면이 이어서 나와요."}</p></div></div>
-      <section class="mp">${saved
+      <section class="mine-p">${saved
         ? `<div class="mp-card">${App.storyHTML(saved.meta, saved.img)}<div class="mp-who"><b>${esc(S.me)}</b><span>${esc(part)}</span></div></div>
            <div class="mp-act"><button class="b2 pri" id="medit">수정하기</button><button class="b2" id="mdel">지우기</button></div>`
-        : `<button class="mp-card mp-new" id="mnew"><span class="mp-plus">${I.plus}</span><b>나의 한 장 만들기</b><small>사진 한 장, 한 줄이면 충분해요</small></button>`}
+        : `<div class="mp-bg" aria-hidden="true">${DEMO_STORIES.map(phone).join("")}</div><button class="mp-card mp-new" id="mnew"><span class="mp-plus">${I.plus}</span><b>나의 한 장 만들기</b><small>사진 한 장, 한 줄이면 충분해요</small></button>`}
       </section>`;
   };
 

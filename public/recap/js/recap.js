@@ -65,7 +65,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
     // 어흥: 로고가 울부짖는 순간(CSS 3.05s)에 폰 진동. 진동을 지원하는 기기(안드로이드)에서만, 일시정지 중엔 건너뜀
     if (s.merge && navigator.vibrate) roarT = setTimeout(() => { if (!paused) navigator.vibrate([70, 50, 140, 40, 70]); }, 3150);
@@ -225,6 +225,8 @@
       e.clientX < r.left + r.width * 0.3 ? prev() : next();
     };
   };
+  // iOS 사파리는 overflow:hidden 만으로는 손가락으로 끌 때 뒤 페이지가 움직일 수 있어 리캡 위 끌기 자체를 막음 (탭·버튼은 그대로)
+  $("#story").addEventListener("touchmove", (e) => { if ($("#story").classList.contains("on")) e.preventDefault(); }, { passive: false });
   App.stopStory = (goHome) => {
     clearTimeout(timer); clearTimeout(roarT); const st = $("#story"); if (!st.classList.contains("on")) return; st.classList.remove("on"); paint(true);
     if (goHome) location.hash = "home";
