@@ -65,7 +65,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
+      <div class="slide t-${esc(s.tone)}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}</div>`;
     preload(); tick(); paint();
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
     st.querySelectorAll(".sl.fit").forEach((el) => {

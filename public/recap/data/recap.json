@@ -67,7 +67,8 @@
    "tone": "cream",
    "kicker": "5월",
    "big": "아이디어톤",
-   "sub": "처음 만난 사람들과 처음 낸 아이디어.\n밤새 고친 장표, 기억나시나요?"
+   "sub": "처음 만난 사람들과 처음 낸 아이디어.\n밤새 고친 장표, 기억나시나요?",
+   "align": "right"
   },
   {
    "tone": "sky",
@@ -83,7 +84,8 @@
    "big": "중앙해커톤",
    "sub": "세 팀이 한 달 가까이 만들어 온 서비스를\n이날 무대에서 선보였어요.",
    "instax": "img/recap/central-hackathon.jpg",
-   "tilt": -2
+   "tilt": -2,
+   "align": "right"
   },
   {
    "tone": "cream",
@@ -99,7 +101,8 @@
    "big": "신촌 4개 대학\nAI 창업경진대회",
    "sub": "15팀 80명이 10주 동안 진짜 매출을 겨룬 대회.\nCHAK · 리뷰잇 · 연학당 3팀이 출전했어요.",
    "instax": "img/recap/startup-competition.jpg",
-   "tilt": -2.5
+   "tilt": -2.5,
+   "align": "right"
   },
   {
    "tone": "pink",
