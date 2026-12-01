@@ -142,6 +142,10 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .veil.on{display:flex}
 .sheet{background:var(--wall2);border:1px solid var(--line);border-radius:20px;width:min(560px,100%);max-height:100%;overflow:auto;padding:22px}
 .sheet h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.sheet{position:relative}.sheet:has(>.sx) h3{padding-right:44px}
+.sx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--dim);display:grid;place-items:center;cursor:pointer}
+.sx::after{content:"";position:absolute;inset:-4px}
+@media(hover:hover){.sx:hover{background:var(--line);color:var(--ink)}}
 .sheet .hint{color:var(--dim);font-size:14px;margin:0 0 16px}
 .paper{border-radius:6px;padding:18px;position:relative}
 .paper textarea{width:100%;min-height:190px;border:none;background:transparent;resize:vertical;font-family:"Nanum Pen Script",cursive;font-size:28px;line-height:1.2;color:#2b2620;outline:none}
