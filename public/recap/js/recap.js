@@ -74,8 +74,8 @@
       const a = fl.parentElement.getBoundingClientRect(), b = pb.getBoundingClientRect();
       fl.style.cssText = `--t:${b.top - a.top}px;--r:${a.right - b.right}px;--b:${a.bottom - b.bottom}px;--l:${b.left - a.left}px`;
     }
-    // 어흥: 로고가 울부짖는 순간(CSS 3.05s)에 폰 진동. 진동을 지원하는 기기(안드로이드)에서만, 일시정지 중엔 건너뜀
-    if (s.merge && navigator.vibrate) roarT = setTimeout(() => { if (!paused) navigator.vibrate([70, 50, 140, 40, 70]); }, 3150);
+    // 어흥: 로고가 울부짖는 순간(CSS 3.3s)에 폰 진동. 진동을 지원하는 기기(안드로이드)에서만, 일시정지 중엔 건너뜀
+    if (s.merge && navigator.vibrate) roarT = setTimeout(() => { if (!paused) navigator.vibrate([70, 50, 140, 40, 70]); }, 3400);
     // fit: 이름 줄처럼 한 줄로 쭉 보여야 하는 줄은 화면 폭에 맞춰 글자 크기를 줄임
     st.querySelectorAll(".sl.fit").forEach((el) => {
       let fs = parseFloat(getComputedStyle(el).fontSize);
