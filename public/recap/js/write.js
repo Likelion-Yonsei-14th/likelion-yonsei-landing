@@ -56,10 +56,10 @@
         <g class="sl"><circle cx="32" cy="27" r="7.5" fill="#e8640a"/><circle cx="32" cy="27" r="5" fill="none" stroke="#8c3600" stroke-opacity=".5"/></g></svg></div></div>`;
     }).join("");
     // 운영진에게는 다른 멘트. QA 계정은 볼 때마다 아기사자/운영진 버전을 번갈아 보여 줌
-    const role = (S.members.find((m) => m.name === S.me) || {}).role;
+    const mm = S.members.find((m) => m.name === S.me) || {}, role = mm.note === "대표" ? "대표" : mm.role; // 대표 본인은 '부족한 대표' 멘트 대신 아기사자 버전
     const staff = role === "운영진" || (role == null && App.CFG.QA && (App.eggFlip = !App.eggFlip));
     const msg = staff
-      ? { b: `<span>1년 동안 14기를</span><br>이끌어 줘서 고마워요`, sr: "잠깐, ", ok: "우리 다 같이 수고했어요!🦁" }
+      ? { b: `<span>부족한 대표와</span><br><span>함께해줘서 고마워요.</span><br>우리 자주 봐요!`, sr: "잠깐, ", ok: "우리 다 같이 수고했어요!🦁" }
       : { b: `<span>우리 15기에서도</span><br>볼 수 있죠?`, sr: "잠깐, ", ok: "당연하죠!!😍" };
     el.innerHTML = `<div class="egg-fly">${evs}</div><p class="egg-wait" aria-hidden="true">잠깐!</p><div class="egg-in"><p class="egg-k">${esc(S.me)}님의 소중한 마음, 잘 전달할게요</p>
       <p class="egg-b"><span class="sr">${msg.sr}</span>${msg.b}</p>
