@@ -61,10 +61,9 @@ window.App = (() => {
     write: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(320px,72%)")}${sk("height:16px;width:min(240px,58%);margin-top:12px")}</div>${sk("width:132px;height:58px;border-radius:999px")}</div>
       ${sk("height:14px;width:70px;margin:28px 0 12px")}<div class="grid">${Array.from({ length: 6 }, () => sk("").replace('class="sk"', 'class="sk sk-card"')).join("")}</div>`,
     inbox: () => `<section class="sealed" aria-busy="true"><div class="env">${sk("aspect-ratio:320/232;width:100%;max-width:480px;margin:0 auto;border-radius:14px")}</div>
-      <div>${sk("height:36px;width:min(280px,70%)")}${sk("height:36px;width:min(340px,85%);margin-top:10px")}${sk("height:16px;width:min(300px,75%);margin-top:18px")}
-      <div class="sk-dd">${sk("")}${sk("")}${sk("")}</div></div></section>`,
+      <div>${sk("height:36px;width:min(280px,70%)")}${sk("height:36px;width:min(340px,85%);margin-top:10px")}${sk("height:16px;width:min(300px,75%);margin-top:18px")}</div></section>`,
     mine: () => `<div class="head" aria-busy="true"><div style="flex:1;min-width:0">${sk("height:34px;width:min(280px,70%)")}${sk("height:16px;width:min(320px,80%);margin-top:12px")}</div></div>
-      ${sk("aspect-ratio:9/16;width:min(360px,100%);margin:24px auto 0;border-radius:22px")}`,
+      ${sk("aspect-ratio:9/16;width:min(300px,100%);margin:8px auto 0;border-radius:20px")}`,
   };
 
   async function login(code) {
@@ -96,10 +95,11 @@ window.App = (() => {
   }
 
   function askCode(next) {
-    openSheet(`<h3>개인 코드를 입력해 주세요</h3>
+    openSheet(`<button class="sx" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3>개인 코드를 입력해 주세요</h3>
       <p class="hint">운영진이 카톡으로 보낸 6자리 코드예요. 이 코드로 쓰고, 우리의 마지막 날 현장에서 내 롤링페이퍼도 열어요.</p>
       <form class="code" id="cf"><input id="code" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="A1B2C3" aria-label="개인 코드"><button class="b2 pri" id="cbtn">확인</button></form>
-      <div class="err" id="err"></div><div class="foot"><button class="b2" data-close>닫기</button></div>`);
+      <div class="err" id="err"></div>`);
     setTimeout(() => $("#code").focus(), 50);
     $("#cf").onsubmit = async (e) => {
       e.preventDefault();
