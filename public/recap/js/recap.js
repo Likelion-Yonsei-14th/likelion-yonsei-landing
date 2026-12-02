@@ -216,6 +216,7 @@
     el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
       <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
       ${boss.length ? `<section><h4>대표</h4><ul>${boss.map((m) => `<li>${esc(m.name)}</li>`).join("")}</ul></section>` : ""}${sec}
+      <figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
       <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div>`;
     st.appendChild(el);
     const close = () => { el.remove(); if (!was) setPaused(false); };
