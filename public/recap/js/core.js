@@ -68,6 +68,8 @@ window.App = (() => {
 
   // 공개 시각: 서버가 알려 준 값이 오기 전에도 화면을 바로 그릴 수 있게 기본값을 둠
   const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
+  // 공개되면 편지 쓰기·수정은 마감 (서버도 같은 기준으로 막음)
+  const isRevealed = () => !!(S.revealed || (S.stats && S.stats.revealed)) || Date.now() >= revealAt().getTime();
   async function login(code) {
     const j = await post("login", { code });
     S.code = code; store.set("code", code);
@@ -205,5 +207,5 @@ window.App = (() => {
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { revealAt, applyLogin, cacheMe, makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();
