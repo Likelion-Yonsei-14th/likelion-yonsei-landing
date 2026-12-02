@@ -45,8 +45,8 @@
     return `<div class="ixw"><div class="ixeg" aria-hidden="true"><span class="eg-stub">No.14</span><span class="eg-body"><small>이스터에그 발견! 선착순 3명</small><b>${esc(s.egg)}</b><small>캡처해서 대표에게 카톡 주세요</small></span></div>${fig}</div>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
-  // 내 롤링페이퍼는 공개 시각(12/28 18:00) 전에는 막아 둠
-  const revealed = () => !!(App.S.stats && App.S.stats.revealed) || Date.now() >= new Date((App.S.stats && App.S.stats.revealAt) || "2026-12-28T18:00:00+09:00").getTime();
+  // 내 롤링페이퍼는 공개 시각(12/28 20:00) 전에는 막아 둠
+  const revealed = () => !!(App.S.stats && App.S.stats.revealed) || Date.now() >= new Date((App.S.stats && App.S.stats.revealAt) || "2026-12-28T20:00:00+09:00").getTime();
   function draw() {
     const st = $("#story"), s = list[i];
     clearTimeout(timer); clearTimeout(roarT); paused = false;

@@ -55,7 +55,7 @@
   }, true);
   const who = (m) => (m.from ? "from. " + esc(m.from) : "익명의 사자");
 
-  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
+  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T20:00:00+09:00");
   App.views.inbox = () => {
     // 공개 전 봉투는 고정된 모양이라 서버를 기다리지 않고 바로 그림. 이름·개수만 도착하면 채움
     if (!data && Date.now() < revealAt()) {
