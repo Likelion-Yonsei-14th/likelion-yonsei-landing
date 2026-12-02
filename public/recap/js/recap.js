@@ -71,7 +71,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
+      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k, a) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}${s.cta && k === a.length - 1 ? `<button class="pop" data-credits aria-label="엔딩 크레딧 보기">🍿</button>` : ""}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
     preload(); tick(); paint();
     eggDrag(st);
     // merge: 합쳐진 검은 막대 자리에서 검은 바탕이 화면 전체로 퍼짐 — 시작 모양을 막대 상자 위치에 맞춤
@@ -198,6 +198,29 @@
 
   // 진행 막대와 자동 넘김. 일시정지하면 막대를 그 자리에 멈추고 남은 시간만큼 이어서 재생
   let paused = false, tStart = 0, tDur = DUR;
+  // 이스터에그: 마지막 장 구석의 🍿 를 누르면 영화처럼 엔딩 크레딧이 올라감
+  function credits(st) {
+    if (st.querySelector(".credits")) return;
+    const was = paused; setPaused(true);
+    const ms = S.members || [], tag = (m) => m.note === "파트장" || m.note === "대표" ? `<small>${esc(m.note)}</small>` : "";
+    const row = (m) => `<li>${esc(m.name)}${tag(m)}</li>`;
+    const boss = ms.filter((m) => m.note === "대표");
+    const sec = ["기획/디자인", "프론트엔드", "백엔드"].map((p) => {
+      const g = ms.filter((m) => m.part === p && m.note !== "대표");
+      const lead = g.filter((m) => m.role === "운영진"), cubs = g.filter((m) => m.role !== "운영진");
+      return `<section><h4>${esc(p)}</h4><p class="cl">운영진</p><ul>${lead.map(row).join("")}</ul><p class="cl">아기사자</p><ul>${cubs.map(row).join("")}</ul></section>`;
+    }).join("");
+    const el = document.createElement("div");
+    el.className = "credits"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "엔딩 크레딧");
+    el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
+      <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
+      ${boss.length ? `<section><h4>대표</h4><ul>${boss.map((m) => `<li>${esc(m.name)}</li>`).join("")}</ul></section>` : ""}${sec}
+      <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div>`;
+    st.appendChild(el);
+    const close = () => { el.remove(); if (!was) setPaused(false); };
+    el.querySelector(".cx").onclick = (e) => { e.stopPropagation(); close(); };
+    el.onclick = (e) => e.stopPropagation(); // 크레딧 위 탭으로 장이 넘어가지 않게
+  }
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
   function tick(d = DUR) {
     const bar = $("#story").querySelectorAll(".bars b")[i];
@@ -259,6 +282,7 @@
     st.onclick = (e) => {
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
+      if (e.target.closest("[data-credits]")) return credits(st);
       const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
       if (e.target.closest("[data-go]") || Date.now() - eggT < 350) return;
       // 카드 기준 왼쪽 30%는 이전 장 (노트북에선 카드가 가운데 작게 떠 있어 화면 기준이면 카드 안 클릭이 전부 '다음'이 됨)
@@ -276,6 +300,7 @@
   };
   document.addEventListener("keydown", (e) => {
     if (!$("#story").classList.contains("on")) return;
+    const cr = $("#story .credits"); if (cr) { if (e.key === "Escape") cr.querySelector(".cx").click(); return; }
     if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
     if (e.key === "ArrowLeft") prev();
     if (e.key === "p" || e.key === "P") setPaused(!paused);

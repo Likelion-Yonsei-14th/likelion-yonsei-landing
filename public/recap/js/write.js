@@ -13,17 +13,26 @@
   const saveDraft = (to) => { if (draft && draft.body.trim()) store.set(dkey(to), draft); else store.del(dkey(to)); };
   // 보낸 편지엔 우표 + 소인. 우표 테두리는 구멍(천공)을 mask로 뚫고, 가운데 멋사 로고
   let sid = 0;
-  const stamp = () => {
+  // 이스터에그: 대표에게 보낸 편지엔 왕관 쓴 사자 금색 우표
+  const BOSS = "우태호";
+  const stamp = (vip) => {
     const id = "pf" + sid++, holes = [];
     for (let k = 0; k <= 8; k++) { const x = 2 + k * 5; holes.push(`<circle cx="${x}" cy="0" r="1.6"/><circle cx="${x}" cy="52" r="1.6"/>`); }
     for (let k = 0; k <= 10; k++) { const y = 1 + k * 5; holes.push(`<circle cx="0" cy="${y}" r="1.6"/><circle cx="42" cy="${y}" r="1.6"/>`); }
     const logo = (App.LOGO || []).map((d) => `<path d="${d}"/>`).join("");
-    return `<span class="stamp" role="img" aria-label="보냄"><svg viewBox="-2 -2 46 56" aria-hidden="true">
+    const face = vip
+      ? `<rect x="4.5" y="4.5" width="33" height="34" rx="1.5" fill="#1a0d00"/>
+      <rect x="6" y="6" width="30" height="31" rx="1" fill="none" stroke="#e8b84a" stroke-width=".6"/>
+      <path d="M14.5 13.2 L15.6 7.6 L18.6 10.6 L21 6.4 L23.4 10.6 L26.4 7.6 L27.5 13.2 Z" fill="#e8b84a"/>
+      <circle cx="15.6" cy="7.4" r=".9" fill="#e8b84a"/><circle cx="21" cy="6.2" r=".9" fill="#e8b84a"/><circle cx="26.4" cy="7.4" r=".9" fill="#e8b84a"/>
+      <g transform="translate(12.2 14.2) scale(.48)" fill="#e8b84a">${logo}</g>`
+      : `<rect x="4.5" y="4.5" width="33" height="34" rx="1.5" fill="#ff7710"/>
+      <g transform="translate(9.5 8.5) scale(.64)" fill="#fffaf0">${logo}</g>`;
+    return `<span class="stamp${vip ? " vip" : ""}" role="img" aria-label="${vip ? "대표에게 보냄" : "보냄"}"><svg viewBox="-2 -2 46 56" aria-hidden="true">
       <defs><mask id="${id}"><rect x="0" y="0" width="42" height="52" fill="#fff"/><g fill="#000">${holes.join("")}</g></mask></defs>
-      <g mask="url(#${id})"><rect x="0" y="0" width="42" height="52" fill="#fffaf0"/></g>
-      <rect x="4.5" y="4.5" width="33" height="34" rx="1.5" fill="#ff7710"/>
-      <g transform="translate(9.5 8.5) scale(.64)" fill="#fffaf0">${logo}</g>
-      <text x="21" y="47.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#2b2620" letter-spacing=".3">LIKELION 14</text></svg>
+      <g mask="url(#${id})"><rect x="0" y="0" width="42" height="52" fill="${vip ? "#fbf3dc" : "#fffaf0"}"/></g>
+      ${face}
+      <text x="21" y="47.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="${vip ? "#8a6414" : "#2b2620"}" letter-spacing=".3">${vip ? "BOSS ONLY" : "LIKELION 14"}</text></svg>
       <svg class="pmk" viewBox="0 0 60 40" aria-hidden="true"><g fill="none" stroke="#b8361a" stroke-width="1.6" opacity=".78">
         <circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="11.5" stroke-width=".8"/>
         <path d="M36 12 q4 -3 8 0 t8 0 t8 0 M36 20 q4 -3 8 0 t8 0 t8 0 M36 28 q4 -3 8 0 t8 0 t8 0"/></g>
@@ -32,7 +41,7 @@
   const card = (n, i, sub, tag, removable) =>
     `<button class="card ${PARTS[part(n)] || "p-cream"} ${S.sent[n] ? "done" : ""}" data-to="${esc(n)}" style="--r:${TILT[i % 7]}deg">
       <span><span class="nm">${esc(n)}</span><br><span class="pt">${esc(sub)}</span></span>
-      <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${S.sent[n] ? stamp() : ""}${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
+      <span class="tag">${S.sent[n] ? "다시 고치기" : tag}</span>${S.sent[n] ? stamp(n === BOSS) : ""}${removable ? `<span class="rm" data-rm="${esc(n)}" role="button" aria-label="${esc(n)} 목록에서 빼기">×</span>` : ""}</button>`;
 
   const firstGrapheme = (v) => {
     if (!v) return "";
