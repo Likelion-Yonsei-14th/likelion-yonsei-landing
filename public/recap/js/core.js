@@ -79,7 +79,7 @@ window.App = (() => {
   };
 
   // 공개 시각: 서버가 알려 준 값이 오기 전에도 화면을 바로 그릴 수 있게 기본값을 둠
-  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
+  const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T20:00:00+09:00");
   // 공개되면 편지 쓰기·수정은 마감 (서버도 같은 기준으로 막음)
   const isRevealed = () => !!(S.revealed || (S.stats && S.stats.revealed)) || Date.now() >= revealAt().getTime();
   // 로그인 = boot 한 번: 로그인·내 롤링페이퍼·나만의 리캡·리캡 장면·현황을 한 요청으로 받음.
@@ -213,7 +213,7 @@ window.App = (() => {
         { from: "조민준", body: "대상 받은 거 반은 형 덕분임 ㅋㅋ 고생했어", paper: "lilac", sticker: "🎉", img: "demo-chak" },
       ],
     },
-    reveal: new Date("2026-12-28T18:00:00+09:00"),
+    reveal: new Date("2026-12-28T20:00:00+09:00"),
     async post(action, p) {
       await new Promise((r) => setTimeout(r, 250));
       const d = this.db;

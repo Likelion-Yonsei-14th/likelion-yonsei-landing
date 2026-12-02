@@ -45,8 +45,8 @@
     return `<div class="ixw"><div class="ixeg" aria-hidden="true"><span class="eg-stub">No.14</span><span class="eg-body"><small>이스터에그 발견! 선착순 3명</small><b>${esc(s.egg)}</b><small>캡처해서 대표에게 카톡 주세요</small></span></div>${fig}</div>`;
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
-  // 내 롤링페이퍼는 공개 시각(12/28 18:00) 전에는 막아 둠
-  const revealed = () => !!(App.S.stats && App.S.stats.revealed) || Date.now() >= new Date((App.S.stats && App.S.stats.revealAt) || "2026-12-28T18:00:00+09:00").getTime();
+  // 내 롤링페이퍼는 공개 시각(12/28 20:00) 전에는 막아 둠
+  const revealed = () => !!(App.S.stats && App.S.stats.revealed) || Date.now() >= new Date((App.S.stats && App.S.stats.revealAt) || "2026-12-28T20:00:00+09:00").getTime();
   function draw() {
     const st = $("#story"), s = list[i];
     clearTimeout(timer); clearTimeout(roarT); paused = false;
@@ -207,7 +207,7 @@
     const row = (m) => `<li><span class="nm">${m.note === "파트장" ? `<small>${esc(m.note)}</small>` : ""}${esc(m.name)}</span></li>`;
     const boss = ms.filter((m) => m.note === "대표");
     const sec = ["기획/디자인", "프론트엔드", "백엔드"].map((p) => {
-      const g = ms.filter((m) => m.part === p && m.note !== "대표");
+      const g = ms.filter((m) => m.part === p).sort((x, y) => x.name.localeCompare(y.name, "ko")); // 가나다순
       const lead = g.filter((m) => m.role === "운영진"), cubs = g.filter((m) => m.role !== "운영진");
       return `<section><h4>${esc(p)}</h4><div class="c2"><div><p class="cl">운영진</p><ul>${lead.map(row).join("")}</ul></div><div><p class="cl">아기사자</p><ul>${cubs.map(row).join("")}</ul></div></div></section>`;
     }).join("");
@@ -216,6 +216,7 @@
     el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
       <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
       ${boss.length ? `<section><h4>대표</h4><ul>${boss.map((m) => `<li>${esc(m.name)}</li>`).join("")}</ul></section>` : ""}${sec}
+      <figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
       <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div>`;
     st.appendChild(el);
     const close = () => { el.remove(); if (!was) setPaused(false); };
