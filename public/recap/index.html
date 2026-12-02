@@ -118,6 +118,9 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .card .stamp>svg{display:block;width:100%;height:auto}
 .card .stamp .pmk{position:absolute;width:58px;left:-24px;top:20px;transform:rotate(-14deg)}
 .card.done .stamp{animation:stampIn .45s cubic-bezier(.3,1.5,.5,1)}
+.card .stamp.vip{width:52px;filter:drop-shadow(0 2px 4px rgba(138,100,20,.35))}
+.card .stamp.vip::after{content:"";position:absolute;inset:4% 8% 18%;background:linear-gradient(115deg,transparent 35%,rgba(255,240,200,.75) 50%,transparent 65%) -150% 0/250% 100% no-repeat;mix-blend-mode:screen;animation:vipGlint 3.2s 1s ease-in-out infinite;pointer-events:none}
+@keyframes vipGlint{0%,70%{background-position:-150% 0}100%{background-position:150% 0}}
 @keyframes stampIn{from{opacity:0;transform:rotate(4deg) scale(1.5)}to{opacity:1;transform:rotate(4deg) scale(1)}}
 .card.add{background:transparent;border:2px dashed #4a453f;color:var(--dim);justify-content:center;align-items:center;text-align:center;gap:6px;box-shadow:none}
 .card.add:hover{border-color:var(--or);color:var(--ink);transform:none}
@@ -253,6 +256,27 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 .slide .sl-ph .ph3{width:min(37%,200px);opacity:.9;top:55%}.slide .sl-ph .ph3-0{--x:-100%}.slide .sl-ph .ph3-1{--x:2%;top:59%}
 .slide:has(.sl-ph)>*:not(.sl-ph):not(.cr){position:relative;z-index:1}
 .ft{margin:72px 0 8px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;text-align:center;opacity:.7}
+.slide .pop{display:inline-block;margin-left:4px;padding:0 2px;border:0;background:none;font-size:.95em;line-height:1;vertical-align:baseline;opacity:.55;cursor:pointer;transition:opacity .2s,transform .2s}
+.slide .pop:hover,.slide .pop:focus-visible{opacity:1;transform:scale(1.25) rotate(-8deg)}
+.credits{position:absolute;inset:0;z-index:20;background:#0a0806;color:#f4efe8;overflow:hidden;animation:crIn .6s ease both;border-radius:inherit;cursor:default}
+.credits .cx{position:absolute;top:max(16px,env(safe-area-inset-top));right:14px;z-index:2;width:40px;height:40px;border:0;background:none;color:#f4efe8;font-size:18px;opacity:.6;cursor:pointer}
+.credits .roll{position:absolute;left:0;right:0;top:0;padding:0 24px;text-align:center;animation:crRoll 34s linear .5s both}
+.credits .ck{font-size:11px;font-weight:700;letter-spacing:.2em;opacity:.55;margin:0}
+.credits h3{font-size:46px;font-weight:900;letter-spacing:-.04em;margin:6px 0 4px;color:#ff7710}
+.credits .cs{font-size:12px;opacity:.5;margin:0 0 54px}
+.credits section{margin:0 0 46px}
+.credits h4{font-size:12px;font-weight:700;letter-spacing:.14em;color:#ff7710;margin:0 0 14px}
+.credits .cl{font-size:10.5px;opacity:.45;margin:14px 0 6px;letter-spacing:.06em}
+.credits ul{list-style:none;padding:0;margin:0}
+.credits li{font-size:17px;font-weight:600;line-height:1.9;letter-spacing:-.01em}
+.credits li small{font-size:10px;font-weight:600;opacity:.5;margin-left:6px;vertical-align:2px}
+.credits .fw{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.credits .fw b{font-size:44px;font-weight:800;font-style:italic;letter-spacing:-.02em;font-family:Georgia,"Times New Roman",serif}
+.credits .fw span{font-size:10px;letter-spacing:.08em;opacity:.45}
+#story.paused .credits,#story.paused .credits *{animation-play-state:running!important}
+@keyframes crIn{from{opacity:0}}
+@keyframes crRoll{from{transform:translateY(100svh)}to{transform:translateY(calc(-100% + 100svh))}}
+@media (prefers-reduced-motion:reduce){.credits{overflow:auto}.credits .roll{position:static;animation:none;padding-top:80px}}
 .slide>.cr{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;text-align:center;font-size:9px;font-weight:600;letter-spacing:.06em;opacity:.4;pointer-events:none}
 @media(min-width:900px){.slide .sl-ph{inset:0 0 50% 0}.slide .sl-ph .ph3{width:29%;top:54%}.slide .sl-ph .ph3-1{top:58%}}
 /* 아직 안 만들었을 때: 아이폰 두 대가 주인공, 아래에 만들기 버튼 하나 */
@@ -429,7 +453,7 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 @keyframes pmL{to{border-radius:10px 0 0 10px}}@keyframes pmR{to{border-radius:0 10px 10px 0}}@keyframes pmM{to{border-radius:0}}
 @keyframes pmOut{to{opacity:0}}
 @keyframes pmIn{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.pm .parts:not(.plabels),.pm .parts div,.pm .pb,.pm .parts em,.pm .plabels span,.pwrap.pm+.plegend,.pone b,.pone span,.pone svg,.pone .roar,.pflood,.slide.pmx,#story:has(.pmx){animation-duration:0s!important;animation-delay:0s!important}.pone .rw{display:none}}
+@media(prefers-reduced-motion:reduce){.pm .parts:not(.plabels),.pm .parts div,.pm .pb,.pm .parts em,.pm .plabels span,.pwrap.pm+.plegend,.pone b,.pone span,.pone svg,.card .stamp.vip::after,.pone .roar,.pflood,.slide.pmx,#story:has(.pmx){animation-duration:0s!important;animation-delay:0s!important}.pone .rw{display:none}}
 /* 이정표(크기는 화면이 아니라 이정표 칸 폭 기준 → 데스크톱 카드에서도 10이 안 쪼개짐): 10 세션 · 1 단체 프로젝트 · 2 해커톤 — 숫자만큼 칸이 차례로 켜짐 */
 .slide .bg:has(+ .miles){font-size:clamp(34px,9vw,64px)}
 .miles{margin-top:30px;display:grid;gap:22px;max-width:520px;container-type:inline-size}
@@ -592,13 +616,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=077dbda"></script>
-<script src="js/core.js?v=077dbda"></script>
-<script src="js/home.js?v=077dbda"></script>
-<script src="js/write.js?v=077dbda"></script>
-<script src="js/inbox.js?v=077dbda"></script>
-<script src="js/story.js?v=077dbda"></script>
-<script src="js/recap.js?v=077dbda"></script>
-<script src="js/main.js?v=077dbda"></script>
+<script src="config.js?v=73045c2"></script>
+<script src="js/core.js?v=73045c2"></script>
+<script src="js/home.js?v=73045c2"></script>
+<script src="js/write.js?v=73045c2"></script>
+<script src="js/inbox.js?v=73045c2"></script>
+<script src="js/story.js?v=73045c2"></script>
+<script src="js/recap.js?v=73045c2"></script>
+<script src="js/main.js?v=73045c2"></script>
 </body>
 </html>
