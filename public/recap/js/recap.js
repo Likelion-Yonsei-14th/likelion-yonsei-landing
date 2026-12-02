@@ -15,7 +15,9 @@
     let extra = [];
     if (S.me) {
       try {
-        const j = await post("stories", { code: S.code });
+        if (App.bootFlight) await App.bootFlight;
+        const j = S.bootStories && !S.bootStories.error ? S.bootStories : await post("stories", { code: S.code });
+        S.bootStories = null;
         if (!j.locked && j.stories.length) {
           const shuffled = j.stories.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
           extra = [{ tone: "orange", kicker: "RECAP", big: `${shuffled.length}명이\n남긴 14기`, sub: "한 장씩 넘겨 보세요." }, ...shuffled.map((st) => ({ story: st }))];
@@ -247,7 +249,7 @@
   App.views.recap = App.views.home; // 배경은 홈
   App.startStory = () => {
     if (!S.recap.length) return;
-    if (!S.stats) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
+    if (!S.stats && !App.bootFlight) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
     i = 0; list = withExtra([]); const st = $("#story"); st.classList.add("on"); draw();
     build().then((l) => { // 지금 보는 장은 그대로 두고 목록만 교체. 칸 수가 바뀔 때(공개 후 부원 스토리)만 다시 그림
       const cur = list[i], k = l.indexOf(cur), changed = l.length !== list.length || k < 0;

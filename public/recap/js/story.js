@@ -53,8 +53,10 @@
   App.after = App.after || {};
   // 로그인 직후 뒤에서 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
   let flight = null;
+  App.seedMine = (j) => { if (j && !j.error) saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null; };
   App.prefetchMine = () => {
     if (saved !== undefined) return Promise.resolve();
+    if (App.bootFlight) return App.bootFlight.then(() => saved !== undefined ? undefined : App.prefetchMine());
     if (!flight && S.code) flight = post("mystory", { code: S.code })
       .then((j) => { saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null; })
       .finally(() => { flight = null; });

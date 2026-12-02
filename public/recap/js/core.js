@@ -82,13 +82,29 @@ window.App = (() => {
   const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
   // 공개되면 편지 쓰기·수정은 마감 (서버도 같은 기준으로 막음)
   const isRevealed = () => !!(S.revealed || (S.stats && S.stats.revealed)) || Date.now() >= revealAt().getTime();
+  // 로그인 = boot 한 번: 로그인·내 롤링페이퍼·나만의 리캡·리캡 장면·현황을 한 요청으로 받음.
+  // (공개 순간 28명이 동시에 열어도 서버 동시 실행 한도 30 안에 들어가게)
+  // 서버가 아직 boot 를 모르면 예전처럼 따로따로 받음
   async function login(code) {
-    const j = await post("login", { code });
+    let done; // 편지함·나만의 리캡·리캡 화면은 이 약속이 끝날 때(받은 값을 다 넣은 뒤)까지 기다렸다 씀
+    App.bootFlight = new Promise((r) => { done = r; });
+    try { return await loginBoot(code); } finally { App.bootFlight = null; done(); }
+  }
+  async function loginBoot(code) {
+    const b = await post("boot", { code }).catch((e) => { if (/unknown action/.test(e.message)) return null; throw e; });
+    const j = b ? b.login : await post("login", { code });
     S.code = code; store.set("code", code);
     store.set("me", j); // 다음 방문 땐 이걸로 바로 그리고 뒤에서 새로 받음 (내 기기에만 저장)
     applyLogin(j);
-    // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
-    setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
+    if (b) {
+      if (b.stats && !b.stats.error) { S.stats = b.stats; store.set("stats", b.stats); }
+      App.seedInbox && App.seedInbox(b.inbox);
+      App.seedMine && App.seedMine(b.mystory);
+      S.bootStories = b.stories;
+    } else {
+      // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
+      setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
+    }
     return j;
   }
   // 편지를 쓰거나 지우면 저장해 둔 로그인 정보의 '보낸 편지'도 맞춰 둠 (다음 방문 첫 화면이 최신)
@@ -157,6 +173,12 @@ window.App = (() => {
     if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return null; });
     return Promise.resolve(photos[key]);
   }
+  function getPhotos(ids) { // 편지함의 사진을 한 요청으로. 실패하면 사진마다 따로 받는 예전 방식으로 넘어감
+    ids = ids.filter((id) => !(("id:" + id) in photos));
+    if (!ids.length) return;
+    const all = post("letterimgs", { code: S.code, ids }).then((j) => j.imgs || {}).catch(() => null);
+    ids.forEach((id) => { const k = "id:" + id; photos[k] = all.then((m) => m === null ? (delete photos[k], null) : (photos[k] = m[id] || "")); });
+  }
   const setPhoto = (key, src) => { photos[key] = src; fillPhoto(key, src); };
   function fillPhoto(key, src) {
     document.querySelectorAll(`[data-pk="${CSS.escape(key)}"]`).forEach((f) => {
@@ -214,11 +236,13 @@ window.App = (() => {
         return d.revealed ? { locked: false, stories: all } : { locked: true, count: all.length };
       }
       if (action === "letterimg") return { img: p.to ? (d.imgs || {})[p.to] || "" : ({ "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" })[p.id] || "" };
+      if (action === "boot") return { login: await this.post("login", p), inbox: await this.post("inbox", p), mystory: await this.post("mystory", p), stories: await this.post("stories", p), stats: await this.stats() };
+      if (action === "letterimgs") { const m = { "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" }, o = {}; if (d.revealed) (p.ids || []).forEach((id) => { if (m[id]) o[id] = m[id]; }); return { imgs: o }; }
       if (action === "storyimg") return { img: p.name === "우태호" && d.story ? d.story.img : "" };
       throw new Error("unknown");
     },
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, getPhotos, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();
