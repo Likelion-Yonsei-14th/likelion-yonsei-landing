@@ -203,9 +203,8 @@
     if (st.querySelector(".credits")) return;
     const was = paused; setPaused(true);
     const ms = S.members || [];
-    // 파트장 표시는 이름 왼쪽에 띄워 두어 이름 줄 정렬은 그대로
-    const row = (m) => `<li><span class="nm">${m.note === "파트장" ? `<small>${esc(m.note)}</small>` : ""}${esc(m.name)}</span></li>`;
-    const boss = ms.filter((m) => m.note === "대표");
+    // 대표·파트장 표시는 이름 왼쪽에 띄워 두어 이름 줄 정렬은 그대로
+    const row = (m) => `<li><span class="nm">${m.note === "파트장" || m.note === "대표" ? `<small>${esc(m.note)}</small>` : ""}${esc(m.name)}</span></li>`;
     const sec = ["기획/디자인", "프론트엔드", "백엔드"].map((p) => {
       const g = ms.filter((m) => m.part === p).sort((x, y) => x.name.localeCompare(y.name, "ko")); // 가나다순
       const lead = g.filter((m) => m.role === "운영진"), cubs = g.filter((m) => m.role !== "운영진");
@@ -215,7 +214,7 @@
     el.className = "credits"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "엔딩 크레딧");
     el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
       <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
-      ${boss.length ? `<section><h4>대표</h4><ul>${boss.map((m) => `<li>${esc(m.name)}</li>`).join("")}</ul></section>` : ""}${sec}
+      ${sec}
       <figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
       <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div>`;
     st.appendChild(el);
