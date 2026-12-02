@@ -41,7 +41,7 @@
     if (saved === undefined) return App.skel.mine();
     const part = (S.members.find((m) => m.name === S.me) || {}).part || "";
     return `<div class="head"><div><h2>나만의 리캡</h2>
-        <p class="lead" style="margin:0">${saved ? "우리의 마지막 날, 14기 리캡 끝에 이 장면이 이어서 나와요." : "사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날, 14기 리캡 끝에 모두의 장면이 이어서 나와요."}</p></div></div>
+        <p class="lead" style="margin:0">${App.isRevealed() ? (saved ? "14기 리캡 끝에 이 장면이 이어서 나와요." : "사진 한 장으로 나의 14기를 남겨 주세요. 14기 리캡 끝에 모두의 장면과 함께 나와요.") : saved ? "우리의 마지막 날, 14기 리캡 끝에 이 장면이 이어서 나와요." : "사진 한 장으로 나의 14기를 남겨 주세요. 우리의 마지막 날, 14기 리캡 끝에 모두의 장면이 이어서 나와요."}</p></div></div>
       <section class="mine-p">${saved
         ? `<div class="mp-card">${App.storyHTML(saved.meta, saved.img)}<div class="mp-who"><b>${esc(S.me)}</b><span>${esc(part)}</span></div></div>
            <div class="mp-act"><button class="b2 pri" id="medit">수정하기</button><button class="b2" id="mdel">지우기</button></div>`
@@ -53,8 +53,10 @@
   App.after = App.after || {};
   // 로그인 직후 뒤에서 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
   let flight = null;
+  App.seedMine = (j) => { if (j && !j.error) saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null; };
   App.prefetchMine = () => {
     if (saved !== undefined) return Promise.resolve();
+    if (App.bootFlight) return App.bootFlight.then(() => saved !== undefined ? undefined : App.prefetchMine());
     if (!flight && S.code) flight = post("mystory", { code: S.code })
       .then((j) => { saved = j.story ? { meta: { ...META0(), ...j.story.meta }, img: j.story.img || "" } : null; })
       .finally(() => { flight = null; });

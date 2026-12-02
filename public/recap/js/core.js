@@ -36,23 +36,35 @@ window.App = (() => {
   }
 
   /* ---------- API ---------- */
+  // 공개 순간처럼 한꺼번에 몰리면 Apps Script가 동시 실행 한도(계정당 30)로 요청을 튕겨 냄.
+  // 그때는 1·2·4초(+무작위)를 두고 최대 3번 다시 보냄. 쓰기·삭제는 같은 칸을 덮어써서 다시 보내도 안전
+  const busy = (m) => /too many|simultaneous|invoked|rate|exceeded|timed out|Service/i.test(m || "");
+  const nap = (i) => new Promise((ok) => setTimeout(ok, 1000 * 2 ** i + Math.random() * 800));
   async function post(action, payload) {
     if (DEMO) return Demo.post(action, payload);
-    let r, j;
-    try {
-      r = await fetch(CFG.API, {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...payload }),
-      });
-    } catch { throw new Error("인터넷 연결을 확인하고 다시 시도해 주세요."); }
-    try { j = await r.json(); } catch { throw new Error("서버가 잠시 응답하지 않아요. 조금 뒤에 다시 시도해 주세요."); }
-    if (j.error) throw new Error(j.error);
-    return j;
+    let last;
+    for (let i = 0; i < 4; i++) {
+      if (i) await nap(i - 1);
+      let r, j;
+      try {
+        r = await fetch(CFG.API, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload }),
+        });
+      } catch { last = new Error("인터넷 연결을 확인하고 다시 시도해 주세요."); continue; }
+      try { j = await r.json(); } catch { last = new Error("서버가 잠시 응답하지 않아요. 조금 뒤에 다시 시도해 주세요."); continue; }
+      if (j.error && busy(j.error)) { last = new Error("서버가 잠시 붐벼요. 조금 뒤에 다시 시도해 주세요."); continue; }
+      if (j.error) throw new Error(j.error);
+      return j;
+    }
+    throw last;
   }
   async function getStats() {
     if (DEMO) return Demo.stats();
-    const r = await fetch(CFG.API + "?action=stats"); // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
-    return r.json();
+    for (let i = 0; ; i++) { // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
+      try { const j = await (await fetch(CFG.API + "?action=stats")).json(); if (!j.error || i >= 2) return j; } catch (e) { if (i >= 2) throw e; }
+      await nap(i);
+    }
   }
 
   /* ---------- 로딩 스켈레톤: 앱스 스크립트 응답(1~3초) 동안 실제 화면 자리를 반투명 칸으로 ---------- */
@@ -68,13 +80,31 @@ window.App = (() => {
 
   // 공개 시각: 서버가 알려 준 값이 오기 전에도 화면을 바로 그릴 수 있게 기본값을 둠
   const revealAt = () => new Date(S.revealAt || (S.stats && S.stats.revealAt) || "2026-12-28T18:00:00+09:00");
+  // 공개되면 편지 쓰기·수정은 마감 (서버도 같은 기준으로 막음)
+  const isRevealed = () => !!(S.revealed || (S.stats && S.stats.revealed)) || Date.now() >= revealAt().getTime();
+  // 로그인 = boot 한 번: 로그인·내 롤링페이퍼·나만의 리캡·리캡 장면·현황을 한 요청으로 받음.
+  // (공개 순간 28명이 동시에 열어도 서버 동시 실행 한도 30 안에 들어가게)
+  // 서버가 아직 boot 를 모르면 예전처럼 따로따로 받음
   async function login(code) {
-    const j = await post("login", { code });
+    let done; // 편지함·나만의 리캡·리캡 화면은 이 약속이 끝날 때(받은 값을 다 넣은 뒤)까지 기다렸다 씀
+    App.bootFlight = new Promise((r) => { done = r; });
+    try { return await loginBoot(code); } finally { App.bootFlight = null; done(); }
+  }
+  async function loginBoot(code) {
+    const b = await post("boot", { code }).catch((e) => { if (/unknown action/.test(e.message)) return null; throw e; });
+    const j = b ? b.login : await post("login", { code });
     S.code = code; store.set("code", code);
     store.set("me", j); // 다음 방문 땐 이걸로 바로 그리고 뒤에서 새로 받음 (내 기기에만 저장)
     applyLogin(j);
-    // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
-    setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
+    if (b) {
+      if (b.stats && !b.stats.error) { S.stats = b.stats; store.set("stats", b.stats); }
+      App.seedInbox && App.seedInbox(b.inbox);
+      App.seedMine && App.seedMine(b.mystory);
+      S.bootStories = b.stories;
+    } else {
+      // 내 롤링페이퍼·나만의 리캡도 리캡을 보는 동안 뒤에서 미리 받아 둠 (들어가면 바로 뜸)
+      setTimeout(() => { App.prefetchInbox && App.prefetchInbox().catch(() => {}); App.prefetchMine && App.prefetchMine().catch(() => {}); }, 0);
+    }
     return j;
   }
   // 편지를 쓰거나 지우면 저장해 둔 로그인 정보의 '보낸 편지'도 맞춰 둠 (다음 방문 첫 화면이 최신)
@@ -140,8 +170,14 @@ window.App = (() => {
   // 받아 온 사진은 기억해 두고, 같은 사진을 그린 자리(data-pk)를 한꺼번에 채움
   const photos = {};
   function getPhoto(key, req) {
-    if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return ""; });
+    if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return null; });
     return Promise.resolve(photos[key]);
+  }
+  function getPhotos(ids) { // 편지함의 사진을 한 요청으로. 실패하면 사진마다 따로 받는 예전 방식으로 넘어감
+    ids = ids.filter((id) => !(("id:" + id) in photos));
+    if (!ids.length) return;
+    const all = post("letterimgs", { code: S.code, ids }).then((j) => j.imgs || {}).catch(() => null);
+    ids.forEach((id) => { const k = "id:" + id; photos[k] = all.then((m) => m === null ? (delete photos[k], null) : (photos[k] = m[id] || "")); });
   }
   const setPhoto = (key, src) => { photos[key] = src; fillPhoto(key, src); };
   function fillPhoto(key, src) {
@@ -154,7 +190,8 @@ window.App = (() => {
   function polaroid(key, req, cls = "") {
     const has = typeof photos[key] === "string";
     if (has && !photos[key]) return "";
-    if (!has) getPhoto(key, req).then((src) => fillPhoto(key, src));
+    if (!has) getPhoto(key, req).then((src) => src !== null ? fillPhoto(key, src)
+      : setTimeout(() => getPhoto(key, req).then((s) => s !== null && fillPhoto(key, s)), 4000 + Math.random() * 3000));
     return `<figure class="lph ${cls}${has ? "" : " ld"}" data-pk="${esc(key)}"><div class="ip">${has ? `<img src="${esc(photos[key])}" alt="함께 보낸 사진" onload="this.naturalHeight>this.naturalWidth&&this.closest('.lph').classList.add('mini')">` : ""}</div></figure>`;
   }
 
@@ -199,11 +236,13 @@ window.App = (() => {
         return d.revealed ? { locked: false, stories: all } : { locked: true, count: all.length };
       }
       if (action === "letterimg") return { img: p.to ? (d.imgs || {})[p.to] || "" : ({ "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" })[p.id] || "" };
+      if (action === "boot") return { login: await this.post("login", p), inbox: await this.post("inbox", p), mystory: await this.post("mystory", p), stories: await this.post("stories", p), stats: await this.stats() };
+      if (action === "letterimgs") { const m = { "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" }, o = {}; if (d.revealed) (p.ids || []).forEach((id) => { if (m[id]) o[id] = m[id]; }); return { imgs: o }; }
       if (action === "storyimg") return { img: p.name === "우태호" && d.story ? d.story.img : "" };
       throw new Error("unknown");
     },
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { revealAt, applyLogin, cacheMe, makePhoto, getPhoto, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, getPhotos, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();

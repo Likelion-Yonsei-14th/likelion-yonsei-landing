@@ -47,7 +47,8 @@
   // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 전체보기 벽)
   let seen = false;
   // 다시 들어오면 받아 둔 내용으로 바로 그리고(봉투 개봉은 처음부터), 최신 내용은 뒤에서 다시 받아 바뀐 게 있으면 그때 다시 그림
-  let stale = false;
+  let stale = false, gotAt = 0; // 방금(1분 안) 받은 편지함이면 다시 들어와도 새로 묻지 않음
+
   window.addEventListener("hashchange", () => { if (location.hash === "#inbox") { seen = false; stale = true; } });
   document.addEventListener("click", (e) => {
     if (location.hash === "#inbox" && e.target.closest('a[href="#inbox"],[data-go="inbox"]') && seen) { seen = false; App.render(); }
@@ -167,8 +168,8 @@
       catch (err) { $("#view").innerHTML = `<p class="lead">${esc(err.message || "불러오지 못했어요.")}</p>`; return; }
       if (location.hash !== "#inbox") return;
       $("#view").innerHTML = App.views.inbox();
-    } else if (stale) {
-      stale = false;
+    } else if (stale && Date.now() - gotAt > 60000) {
+      stale = false; gotAt = Date.now();
       const before = JSON.stringify(data);
       post("inbox", { code: S.code }).then((j) => {
         if (JSON.stringify(j) === before) return;
@@ -189,10 +190,12 @@
   });
   let inflight = null;
   // 사진은 한 장에 2~3초라, 편지함이 열리면 봉투 여는 동안 뒤에서 미리 받아 둠
-  const photosOf = (j) => { if (!j.locked) (j.messages || []).forEach((m) => m.img && App.getPhoto("id:" + m.img, { id: m.img })); };
+  const photosOf = (j) => { if (j && !j.locked) App.getPhotos((j.messages || []).filter((m) => m.img).map((m) => m.img)); };
+  App.seedInbox = (j) => { if (j && !j.error) { data = j; gotAt = Date.now(); photosOf(j); } };
   App.prefetchInbox = () => { // 로그인 직후 미리 받아 두고, 화면에 들어오면 같은 요청을 이어서 기다림
     if (data) return Promise.resolve(data);
-    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => { data = j; photosOf(j); return j; }).finally(() => { inflight = null; });
+    if (App.bootFlight) return App.bootFlight.then(() => data || App.prefetchInbox());
+    if (!inflight && S.code) inflight = post("inbox", { code: S.code }).then((j) => { data = j; gotAt = Date.now(); photosOf(j); return j; }).finally(() => { inflight = null; });
     return inflight || Promise.reject(new Error("코드를 다시 입력해 주세요."));
   };
   App.resetInbox = () => { data = null; inflight = null; stale = false; };

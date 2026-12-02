@@ -15,7 +15,9 @@
     let extra = [];
     if (S.me) {
       try {
-        const j = await post("stories", { code: S.code });
+        if (App.bootFlight) await App.bootFlight;
+        const j = S.bootStories && !S.bootStories.error ? S.bootStories : await post("stories", { code: S.code });
+        S.bootStories = null;
         if (!j.locked && j.stories.length) {
           const shuffled = j.stories.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
           extra = [{ tone: "orange", kicker: "RECAP", big: `${shuffled.length}명이\n남긴 14기`, sub: "한 장씩 넘겨 보세요." }, ...shuffled.map((st) => ({ story: st }))];
@@ -64,7 +66,7 @@
       <b class="mn">${n}</b><div class="mt"><p>${esc(label)}</p><small>${esc(note || "")}</small>
       <span class="mp">${Array.from({ length: n }, () => `<i style="--k:${mi++}"></i>`).join("")}</span></div></div>`).join("")}</div>` : "";
     const cta = s.cta ? `<div style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button>${revealed() ? `<button class="b2" data-go="inbox" style="border-color:#4a453f">내 롤링페이퍼</button>` : `<button class="b2" disabled aria-disabled="true" style="border-color:#4a453f;opacity:.45;cursor:default">내 롤링페이퍼</button>`}</div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
+      ${revealed() ? `<button class="b2 pri" data-go="inbox">내 롤링페이퍼</button>` : `<button class="b2 pri" data-go="write">롤링페이퍼 쓰러 가기</button>`}${revealed() ? "" : `<button class="b2" disabled aria-disabled="true" style="border-color:#4a453f;opacity:.45;cursor:default">내 롤링페이퍼</button>`}</div>` : s.mine ? `<div style="margin-top:28px"><button class="b2 pri" data-go="mine">나만의 리캡 만들기</button></div>` : "";
     if (s.story) return drawStory(st, s.story);
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
@@ -183,7 +185,7 @@
     };
     f.onpointerup = f.onpointercancel = () => {
       if (!f.classList.contains("up")) return;
-      f.classList.remove("up"); eggT = Date.now();
+      f.classList.remove("up"); if (Math.hypot(dx - ox, dy - oy) > 6) eggT = Date.now();
       if (Math.hypot(dx, dy) < 48 && !w.classList.contains("found")) {
         dx = dy = 0; f.style.translate = f.style.rotate = "";
         if (!was) setPaused(false);
@@ -247,7 +249,7 @@
   App.views.recap = App.views.home; // 배경은 홈
   App.startStory = () => {
     if (!S.recap.length) return;
-    if (!S.stats) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
+    if (!S.stats && !App.bootFlight) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
     i = 0; list = withExtra([]); const st = $("#story"); st.classList.add("on"); draw();
     build().then((l) => { // 지금 보는 장은 그대로 두고 목록만 교체. 칸 수가 바뀔 때(공개 후 부원 스토리)만 다시 그림
       const cur = list[i], k = l.indexOf(cur), changed = l.length !== list.length || k < 0;
@@ -258,7 +260,7 @@
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
       const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
-      if (e.target.closest("[data-go]") || e.target.closest(".ixw .instax") || Date.now() - eggT < 350) return;
+      if (e.target.closest("[data-go]") || Date.now() - eggT < 350) return;
       // 카드 기준 왼쪽 30%는 이전 장 (노트북에선 카드가 가운데 작게 떠 있어 화면 기준이면 카드 안 클릭이 전부 '다음'이 됨)
       const r = (st.querySelector(".slide") || st).getBoundingClientRect();
       e.clientX < r.left + r.width * 0.3 ? prev() : next();

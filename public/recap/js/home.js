@@ -14,7 +14,8 @@
   // 공개일은 정해져 있어 서버를 기다리지 않고 바로 계산
   const isOpen = () => !!(S.stats && S.stats.revealed) || Date.now() >= App.revealAt();
   const dday = () => {
-    const d = Math.ceil((App.revealAt() - new Date()) / 864e5);
+    const kd = (t) => Math.floor((+t + 9 * 36e5) / 864e5); // 한국 날짜 기준 일수
+    const d = kd(App.revealAt()) - kd(new Date());
     return isOpen() ? "공개" : d > 0 ? `D-${d}` : "D-DAY";
   };
 
@@ -27,17 +28,22 @@
     plus: svg('<path d="M12 5v14M5 12h14"/>'),
   };
 
+  let homeTick;
   App.views.home = () => {
+    clearInterval(homeTick);
+    const was = isOpen();
+    homeTick = setInterval(() => { if (location.hash.replace("#", "") !== "home" && location.hash) return clearInterval(homeTick); if (isOpen() !== was) { clearInterval(homeTick); App.render(); } }, 30000);
     const st = S.stats || {};
     const notes = BOARD.map(([t, w, p, s, x, y, r]) =>
       `<div class="note ${p}" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${esc(t)}<span class="who">${esc(w)}</span><span class="st">${s}</span></div>`).join("");
     return `<section class="home">
       <div class="hero"><h1>14기,<br>정말 <em>수고했어요</em></h1>
         <div class="dd1"><span>${isOpen() ? "지금 열어 보세요" : "공개까지"}</span><b>${dday()}</b></div></div>
-      <div class="hcopy"><p class="lead">한 해 동안 아껴 둔 말을 ${KNUM[REQUIRED] || REQUIRED + "명"}에게 건네 주세요. 모두 전하고 나면, 마음이 닿는 누구에게든 이어서 쓸 수 있습니다. 모든 편지는 우리의 마지막 날, 그 자리에서 함께 열립니다.</p>
+      <div class="hcopy"><p class="lead">${isOpen() ? "모든 편지가 열렸어요. 한 해를 함께한 마음들을 천천히 읽어 보세요." : `한 해 동안 아껴 둔 말을 ${KNUM[REQUIRED] || REQUIRED + "명"}에게 건네 주세요. 모두 전하고 나면, 마음이 닿는 누구에게든 이어서 쓸 수 있습니다. 모든 편지는 우리의 마지막 날, 그 자리에서 함께 열립니다.`}</p>
       <div class="acts">
-        <button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">${ICON.go}</span></button>
-        <button class="btn" data-go="mine"><span>나만의 리캡 만들기<small>사진 한 장 꾸미면 14기 리캡에 함께 나와요</small></span><span class="arr">${ICON.plus}</span></button>
+        ${isOpen() ? `<button class="btn main" data-go="inbox"><span>내 롤링페이퍼 열어 보기<small>14기가 건넨 마음이 도착했어요</small></span><span class="arr">${ICON.mail}</span></button>`
+          : `<button class="btn main" data-go="write"><span>롤링페이퍼 쓰러 가기<small>${S.me ? `${esc(S.me)}님의 필수 ${REQUIRED}명` : `내가 맡은 ${REQUIRED}명 확인하기`}</small></span><span class="arr">${ICON.go}</span></button>`}
+        <button class="btn" data-go="mine"><span>나만의 리캡 만들기<small>${isOpen() ? "사진 한 장 꾸미면 14기 리캡에 이어서 나와요" : "사진 한 장 꾸미면 14기 리캡에 함께 나와요"}</small></span><span class="arr">${ICON.plus}</span></button>
       </div></div>
       <div class="board" aria-label="롤링페이퍼 보드 예시">${notes}<span class="sample">예시 문구</span></div></section>`;
   };

@@ -73,6 +73,9 @@
   }
 
   App.views.write = () => {
+    if (App.isRevealed()) return `<div class="wclosed"><p class="wc-k">편지 쓰기 마감</p><h2>모든 편지가<br>열렸어요</h2>
+      <p class="lead">우리의 마지막 날, 함께 열어 본 그 마음들은 이제 그대로 간직할게요.<br>받은 편지는 MY PAPER에서 언제든 다시 볼 수 있어요.</p>
+      <button class="b2 pri" data-go="inbox">내 롤링페이퍼 보기</button></div>`;
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
     // 제목 옆 링 안에 진행 숫자: 한눈에 '몇 장 남았는지'
