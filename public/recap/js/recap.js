@@ -183,7 +183,7 @@
     };
     f.onpointerup = f.onpointercancel = () => {
       if (!f.classList.contains("up")) return;
-      f.classList.remove("up"); eggT = Date.now();
+      f.classList.remove("up"); if (Math.hypot(dx - ox, dy - oy) > 6) eggT = Date.now();
       if (Math.hypot(dx, dy) < 48 && !w.classList.contains("found")) {
         dx = dy = 0; f.style.translate = f.style.rotate = "";
         if (!was) setPaused(false);
@@ -258,7 +258,7 @@
       if (e.target.closest(".x")) return App.stopStory(true);
       if (e.target.closest(".pz")) return setPaused(!paused);
       const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
-      if (e.target.closest("[data-go]") || e.target.closest(".ixw .instax") || Date.now() - eggT < 350) return;
+      if (e.target.closest("[data-go]") || Date.now() - eggT < 350) return;
       // 카드 기준 왼쪽 30%는 이전 장 (노트북에선 카드가 가운데 작게 떠 있어 화면 기준이면 카드 안 클릭이 전부 '다음'이 됨)
       const r = (st.querySelector(".slide") || st).getBoundingClientRect();
       e.clientX < r.left + r.width * 0.3 ? prev() : next();

@@ -36,23 +36,35 @@ window.App = (() => {
   }
 
   /* ---------- API ---------- */
+  // 공개 순간처럼 한꺼번에 몰리면 Apps Script가 동시 실행 한도(계정당 30)로 요청을 튕겨 냄.
+  // 그때는 1·2·4초(+무작위)를 두고 최대 3번 다시 보냄. 쓰기·삭제는 같은 칸을 덮어써서 다시 보내도 안전
+  const busy = (m) => /too many|simultaneous|invoked|rate|exceeded|timed out|Service/i.test(m || "");
+  const nap = (i) => new Promise((ok) => setTimeout(ok, 1000 * 2 ** i + Math.random() * 800));
   async function post(action, payload) {
     if (DEMO) return Demo.post(action, payload);
-    let r, j;
-    try {
-      r = await fetch(CFG.API, {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...payload }),
-      });
-    } catch { throw new Error("인터넷 연결을 확인하고 다시 시도해 주세요."); }
-    try { j = await r.json(); } catch { throw new Error("서버가 잠시 응답하지 않아요. 조금 뒤에 다시 시도해 주세요."); }
-    if (j.error) throw new Error(j.error);
-    return j;
+    let last;
+    for (let i = 0; i < 4; i++) {
+      if (i) await nap(i - 1);
+      let r, j;
+      try {
+        r = await fetch(CFG.API, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload }),
+        });
+      } catch { last = new Error("인터넷 연결을 확인하고 다시 시도해 주세요."); continue; }
+      try { j = await r.json(); } catch { last = new Error("서버가 잠시 응답하지 않아요. 조금 뒤에 다시 시도해 주세요."); continue; }
+      if (j.error && busy(j.error)) { last = new Error("서버가 잠시 붐벼요. 조금 뒤에 다시 시도해 주세요."); continue; }
+      if (j.error) throw new Error(j.error);
+      return j;
+    }
+    throw last;
   }
   async function getStats() {
     if (DEMO) return Demo.stats();
-    const r = await fetch(CFG.API + "?action=stats"); // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
-    return r.json();
+    for (let i = 0; ; i++) { // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
+      try { const j = await (await fetch(CFG.API + "?action=stats")).json(); if (!j.error || i >= 2) return j; } catch (e) { if (i >= 2) throw e; }
+      await nap(i);
+    }
   }
 
   /* ---------- 로딩 스켈레톤: 앱스 스크립트 응답(1~3초) 동안 실제 화면 자리를 반투명 칸으로 ---------- */
@@ -142,7 +154,7 @@ window.App = (() => {
   // 받아 온 사진은 기억해 두고, 같은 사진을 그린 자리(data-pk)를 한꺼번에 채움
   const photos = {};
   function getPhoto(key, req) {
-    if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return ""; });
+    if (!(key in photos)) photos[key] = post("letterimg", { code: S.code, ...req }).then((j) => (photos[key] = j.img || "")).catch(() => { delete photos[key]; return null; });
     return Promise.resolve(photos[key]);
   }
   const setPhoto = (key, src) => { photos[key] = src; fillPhoto(key, src); };
@@ -156,7 +168,8 @@ window.App = (() => {
   function polaroid(key, req, cls = "") {
     const has = typeof photos[key] === "string";
     if (has && !photos[key]) return "";
-    if (!has) getPhoto(key, req).then((src) => fillPhoto(key, src));
+    if (!has) getPhoto(key, req).then((src) => src !== null ? fillPhoto(key, src)
+      : setTimeout(() => getPhoto(key, req).then((s) => s !== null && fillPhoto(key, s)), 4000 + Math.random() * 3000));
     return `<figure class="lph ${cls}${has ? "" : " ld"}" data-pk="${esc(key)}"><div class="ip">${has ? `<img src="${esc(photos[key])}" alt="함께 보낸 사진" onload="this.naturalHeight>this.naturalWidth&&this.closest('.lph').classList.add('mini')">` : ""}</div></figure>`;
   }
 
