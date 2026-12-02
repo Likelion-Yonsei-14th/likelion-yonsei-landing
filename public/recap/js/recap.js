@@ -207,7 +207,7 @@
     const row = (m) => `<li><span class="nm">${m.note === "파트장" ? `<small>${esc(m.note)}</small>` : ""}${esc(m.name)}</span></li>`;
     const boss = ms.filter((m) => m.note === "대표");
     const sec = ["기획/디자인", "프론트엔드", "백엔드"].map((p) => {
-      const g = ms.filter((m) => m.part === p && m.note !== "대표");
+      const g = ms.filter((m) => m.part === p && m.note !== "대표").sort((x, y) => x.name.localeCompare(y.name, "ko")); // 가나다순
       const lead = g.filter((m) => m.role === "운영진"), cubs = g.filter((m) => m.role !== "운영진");
       return `<section><h4>${esc(p)}</h4><div class="c2"><div><p class="cl">운영진</p><ul>${lead.map(row).join("")}</ul></div><div><p class="cl">아기사자</p><ul>${cubs.map(row).join("")}</ul></div></div></section>`;
     }).join("");
