@@ -219,19 +219,28 @@
       <div class="clogo"><img src="img/recap/yonsei-seal.png" alt="연세대학교" loading="eager"><p>연세대학교 멋쟁이사자처럼</p></div>
       <div class="clogo ll"><img src="img/recap/likelion-logo.svg" alt="멋쟁이사자처럼"><p>LIKELION</p></div>
       <div class="fin"><figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
-      <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span><span class="pw">Powered by <b>@EHHO</b></span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
+      <div class="fw"><b>Farewell.</b><span class="pw">Powered by <b>@EHHO</b></span><span>© 2026 LIKELION YONSEI</span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
     st.appendChild(el);
     // 꾹 누르고 있는 동안 2배속 (손 떼면 원래 속도)
-    let hold = 0;
-    const rate = (r) => { el.classList.toggle("fast", r > 1); el.querySelectorAll(".roll").forEach((n) => n.getAnimations().forEach((a) => (a.playbackRate = r))); };
+    // 롤은 JS로 직접 굴림: 배속을 바꿔도 위치가 튀지 않고 그 자리에서 속도만 바뀜
+    const roll = el.querySelector(".roll"), SPEED = 156; // px/s
+    let hold = 0, spd = 1, y = innerHeight, last = 0, wait = 500, raf = 0, done = false;
+    const rate = (r) => { spd = r; el.classList.toggle("fast", r > 1); };
+    const step = (t) => {
+      if (!el.isConnected) return;
+      const dt = last ? Math.min(t - last, 100) : 0; last = t;
+      if (wait > 0) wait -= dt; else y -= (SPEED * spd * dt) / 1000;
+      roll.style.transform = `translateY(${y}px)`;
+      if (y <= -roll.offsetHeight) { if (!done) { done = true; el.classList.add("out"); setTimeout(close, 600); } return; }
+      raf = requestAnimationFrame(step);
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(step);
     const up = () => { clearTimeout(hold); rate(1); };
     el.addEventListener("pointerdown", (e) => { if (e.target.closest(".cx")) return; clearTimeout(hold); hold = setTimeout(() => rate(2), 180); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => el.addEventListener(t, up));
     el.addEventListener("contextmenu", (e) => e.preventDefault());
-    const close = () => { el.remove(); if (!was) setPaused(false); };
+    const close = () => { cancelAnimationFrame(raf); el.remove(); if (!was) setPaused(false); };
     el.querySelector(".cx").onclick = (e) => { e.stopPropagation(); close(); };
-    // 끝까지 올라가 화면이 비면 크레딧을 스르르 닫음
-    el.querySelector(".roll").addEventListener("animationend", () => { el.classList.add("out"); setTimeout(close, 600); });
     el.onclick = (e) => e.stopPropagation(); // 크레딧 위 탭으로 장이 넘어가지 않게
   }
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
