@@ -216,8 +216,10 @@
     el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
       <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
       ${sec}
-      <figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
-      <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
+      <div class="clogo"><img src="img/recap/yonsei-seal.png" alt="연세대학교" loading="eager"><p>연세대학교 멋쟁이사자처럼</p></div>
+      <div class="clogo ll"><img src="img/recap/likelion-logo.svg" alt="멋쟁이사자처럼"><p>LIKELION</p></div>
+      <div class="fin"><figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>대표의 최애 사진 📸</figcaption></figure>
+      <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span><span class="pw">Powered by <b>EHHO</b></span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
     st.appendChild(el);
     // 꾹 누르고 있는 동안 2배속 (손 떼면 원래 속도)
     let hold = 0;
