@@ -230,6 +230,8 @@
     el.addEventListener("contextmenu", (e) => e.preventDefault());
     const close = () => { el.remove(); if (!was) setPaused(false); };
     el.querySelector(".cx").onclick = (e) => { e.stopPropagation(); close(); };
+    // 끝까지 올라가 화면이 비면 크레딧을 스르르 닫음
+    el.querySelector(".roll").addEventListener("animationend", () => { el.classList.add("out"); setTimeout(close, 600); });
     el.onclick = (e) => e.stopPropagation(); // 크레딧 위 탭으로 장이 넘어가지 않게
   }
   const finish = () => { App.stopStory(true); if (App.introRecap) { App.introRecap = false; App.toast("이제 롤링페이퍼를 써 볼까요? ✍️"); } }; // 마지막 장이 끝나면 홈으로
