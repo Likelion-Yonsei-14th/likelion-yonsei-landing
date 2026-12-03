@@ -190,7 +190,7 @@
         dx = dy = 0; f.style.translate = f.style.rotate = "";
         if (!was) setPaused(false);
       } else if (!w.classList.contains("found")) {
-        w.classList.add("found"); if (navigator.vibrate) navigator.vibrate(30);
+        w.classList.add("found"); App.egg("instax"); if (navigator.vibrate) navigator.vibrate(30);
       }
       ox = dx; oy = dy;
     };
@@ -201,6 +201,7 @@
   // 이스터에그: 마지막 장 구석의 🍿 를 누르면 영화처럼 엔딩 크레딧이 올라감
   function credits(st) {
     if (st.querySelector(".credits")) return;
+    App.egg("credits");
     const was = paused; setPaused(true);
     const ms = S.members || [];
     // 대표·파트장 표시는 이름 왼쪽에 띄워 두어 이름 줄 정렬은 그대로

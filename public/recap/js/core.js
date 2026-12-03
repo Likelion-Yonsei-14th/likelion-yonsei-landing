@@ -59,6 +59,12 @@ window.App = (() => {
     }
     throw last;
   }
+  // 이스터에그를 처음 연 순간을 남김. 화면은 기다리지 않고, 실패해도 조용히 넘어감 (페이지당 에그별 한 번)
+  const eggSent = {};
+  function egg(name) {
+    if (eggSent[name]) return; eggSent[name] = true;
+    post("egg", { code: S.code || "", egg: name }).catch(() => {});
+  }
   async function getStats() {
     if (DEMO) return Demo.stats();
     for (let i = 0; ; i++) { // 첫 요청이 서버도 깨워 둠(콜드 스타트 완화)
@@ -238,11 +244,12 @@ window.App = (() => {
       if (action === "letterimg") return { img: p.to ? (d.imgs || {})[p.to] || "" : ({ "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" })[p.id] || "" };
       if (action === "boot") return { login: await this.post("login", p), inbox: await this.post("inbox", p), mystory: await this.post("mystory", p), stories: await this.post("stories", p), stats: await this.stats() };
       if (action === "letterimgs") { const m = { "demo-unity": "img/recap/unity.jpg", "demo-chak": "img/recap/chak.jpg" }, o = {}; if (d.revealed) (p.ids || []).forEach((id) => { if (m[id]) o[id] = m[id]; }); return { imgs: o }; }
+      if (action === "egg") return { ok: true };
       if (action === "storyimg") return { img: p.name === "우태호" && d.story ? d.story.img : "" };
       throw new Error("unknown");
     },
     async stats() { return { members: 29, total: this.db.total, writers: this.db.writers, doneRequired: 9, revealAt: this.reveal.toISOString(), revealed: this.db.revealed }; },
   };
 
-  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, getPhotos, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
+  return { revealAt, isRevealed, applyLogin, cacheMe, makePhoto, getPhoto, getPhotos, setPhoto, polaroid, skel, CFG, REQUIRED, DEMO, PARTS, PAPERS, STICKERS, $, esc, S, part, store, toast, loadStatic, post, egg, getStats, login, logout, openSheet, closeSheet, askCode, Demo, views: {} };
 })();
