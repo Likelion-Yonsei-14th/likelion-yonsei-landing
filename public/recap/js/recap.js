@@ -221,8 +221,8 @@
       ${sec}
       <div class="clogo"><img src="img/recap/yonsei-seal.png" alt="연세대학교" loading="eager"><p>연세대학교 멋쟁이사자처럼</p></div>
       <div class="clogo ll"><img src="img/recap/likelion-logo.svg" alt="멋쟁이사자처럼"><p>LIKELION</p></div>
-      <div class="fin"><figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>My favs 🧡</figcaption></figure>
-      <div class="fw"><b>Farewell.</b><span class="pw">Powered by <b>@EHHO</b></span><span>© 2026 LIKELION YONSEI</span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
+      <div class="fin"><div class="fph"><figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>My favs 🧡</figcaption></figure><p class="pwb"><span>Powered by</span><b>@EHHO</b></p></div>
+      <div class="fw"><b>Farewell.</b><span>© 2026 LIKELION YONSEI</span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
     st.appendChild(el); st.classList.add("cr-on"); // 크레딧 동안 뒤 장은 숨김 (iOS 꾹 누르기 때 뒤 글자가 비치지 않게)
     // 꾹 누르고 있는 동안 2배속 (손 떼면 원래 속도)
     // 롤은 JS로 직접 굴림: 배속을 바꿔도 위치가 튀지 않고 그 자리에서 속도만 바뀜
