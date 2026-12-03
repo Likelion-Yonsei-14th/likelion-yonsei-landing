@@ -46,6 +46,8 @@
   }
   App.instaxMiss = (src) => { if (instaxOk[src] === false) return; instaxOk[src] = false; if (list[i] && list[i].instax === src) draw(); };
   // 내 롤링페이퍼는 공개 시각(12/28 20:00) 전에는 막아 둠
+  // 12/28 22:00(KST)부터는 🍿 이스터에그 대신 마지막 장 뒤에 정식 엔딩크레딧이 자동으로 이어짐
+  const official = () => Date.now() >= new Date("2026-12-28T22:00:00+09:00").getTime();
   const revealed = () => !!(App.S.stats && App.S.stats.revealed) || Date.now() >= new Date((App.S.stats && App.S.stats.revealAt) || "2026-12-28T20:00:00+09:00").getTime();
   function draw() {
     const st = $("#story"), s = list[i];
@@ -71,7 +73,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k, a) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}${s.cta && k === a.length - 1 ? `<button class="pop" data-credits aria-label="엔딩 크레딧 보기">🍿</button>` : ""}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
+      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k, a) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}${s.cta && k === a.length - 1 && !official() ? `<button class="pop" data-credits aria-label="엔딩 크레딧 보기">🍿</button>` : ""}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
     preload(); tick(); paint();
     eggDrag(st);
     // merge: 합쳐진 검은 막대 자리에서 검은 바탕이 화면 전체로 퍼짐 — 시작 모양을 막대 상자 위치에 맞춤
@@ -201,7 +203,8 @@
   // 이스터에그: 마지막 장 구석의 🍿 를 누르면 영화처럼 엔딩 크레딧이 올라감
   function credits(st) {
     if (st.querySelector(".credits")) return;
-    App.egg("credits");
+    const ending = official();
+    if (!ending) App.egg("credits");
     const was = paused; setPaused(true);
     const ms = S.members || [];
     // 대표·파트장 표시는 이름 왼쪽에 띄워 두어 이름 줄 정렬은 그대로
@@ -220,7 +223,7 @@
       <div class="clogo ll"><img src="img/recap/likelion-logo.svg" alt="멋쟁이사자처럼"><p>LIKELION</p></div>
       <div class="fin"><figure class="cfav"><img src="img/recap/favorite.jpg" alt="14기 단체 사진" loading="eager"><figcaption>My favs 🧡</figcaption></figure>
       <div class="fw"><b>Farewell.</b><span class="pw">Powered by <b>@EHHO</b></span><span>© 2026 LIKELION YONSEI</span></div></div></div><i class="ff" aria-hidden="true">▶▶ 2x</i>`;
-    st.appendChild(el);
+    st.appendChild(el); st.classList.add("cr-on"); // 크레딧 동안 뒤 장은 숨김 (iOS 꾹 누르기 때 뒤 글자가 비치지 않게)
     // 꾹 누르고 있는 동안 2배속 (손 떼면 원래 속도)
     // 롤은 JS로 직접 굴림: 배속을 바꿔도 위치가 튀지 않고 그 자리에서 속도만 바뀜
     const roll = el.querySelector(".roll"), SPEED = 156; // px/s
@@ -231,7 +234,7 @@
       const dt = last ? Math.min(t - last, 100) : 0; last = t;
       if (wait > 0) wait -= dt; else y -= (SPEED * spd * dt) / 1000;
       roll.style.transform = `translateY(${y}px)`;
-      if (y <= -roll.offsetHeight) { if (!done) { done = true; el.classList.add("out"); setTimeout(close, 600); } return; }
+      if (y <= -roll.offsetHeight) { if (!done) { done = true; if (!ending) st.classList.remove("cr-on"); el.classList.add("out"); setTimeout(close, 600); } return; }
       raf = requestAnimationFrame(step);
     };
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(step);
@@ -239,7 +242,7 @@
     el.addEventListener("pointerdown", (e) => { if (e.target.closest(".cx")) return; clearTimeout(hold); hold = setTimeout(() => rate(2), 180); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => el.addEventListener(t, up));
     el.addEventListener("contextmenu", (e) => e.preventDefault());
-    const close = () => { cancelAnimationFrame(raf); el.remove(); if (!was) setPaused(false); };
+    const close = () => { cancelAnimationFrame(raf); el.remove(); st.classList.remove("cr-on"); if (ending) return finish(); if (!was) setPaused(false); }; // 정식 엔딩이면 끝나고 홈으로
     el.querySelector(".cx").onclick = (e) => { e.stopPropagation(); close(); };
     el.onclick = (e) => e.stopPropagation(); // 크레딧 위 탭으로 장이 넘어가지 않게
   }
@@ -248,7 +251,7 @@
     const bar = $("#story").querySelectorAll(".bars b")[i];
     tStart = Date.now(); tDur = d;
     requestAnimationFrame(() => { bar.style.transition = `width ${d}ms linear`; bar.style.width = "100%"; });
-    timer = setTimeout(i < list.length - 1 ? next : finish, d);
+    timer = setTimeout(i < list.length - 1 ? next : official() ? () => credits($("#story")) : finish, d);
     syncPause();
   }
   function setPaused(on) {
@@ -287,8 +290,8 @@
   const preload = () => { const n = list[i + 1]; if (n && n.img) new Image().src = n.img; if (n && n.story) loadImg(n.story); };
   // 노트북: 카드 양옆 이전·다음 화살표 (모바일은 화면 탭으로 넘김, CSS에서 숨김)
   const CV = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const navs = () => `<button class="snav l" data-d="-1" aria-label="이전 장"${i ? "" : " disabled"}>${CV("M15 5l-7 7 7 7")}</button><button class="snav r" data-d="1" aria-label="다음 장"${i < list.length - 1 ? "" : " disabled"}>${CV("M9 5l7 7-7 7")}</button>`;
-  const next = () => { if (i < list.length - 1) { i++; draw(); } };
+  const navs = () => `<button class="snav l" data-d="-1" aria-label="이전 장"${i ? "" : " disabled"}>${CV("M15 5l-7 7 7 7")}</button><button class="snav r" data-d="1" aria-label="다음 장"${i < list.length - 1 || official() ? "" : " disabled"}>${CV("M9 5l7 7-7 7")}</button>`;
+  const next = () => { if (i < list.length - 1) { i++; draw(); } else if (official()) credits($("#story")); };
   const prev = () => { if (i > 0) { i--; draw(); } };
 
   App.views.recap = App.views.home; // 배경은 홈

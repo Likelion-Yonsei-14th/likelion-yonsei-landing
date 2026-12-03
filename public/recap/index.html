@@ -289,6 +289,7 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 #story.paused .credits,#story.paused .credits *{animation-play-state:running!important}
 @keyframes crIn{from{opacity:0}}
 .credits.out{opacity:0;transition:opacity .6s ease}
+#story.cr-on>:not(.credits){visibility:hidden}
 @media (prefers-reduced-motion:reduce){.credits{overflow:auto;touch-action:auto}.credits .roll{position:static;transform:none;padding-top:80px}}
 .slide>.cr{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;text-align:center;font-size:9px;font-weight:600;letter-spacing:.06em;opacity:.4;pointer-events:none}
 @media(min-width:900px){.slide .sl-ph{inset:0 0 50% 0}.slide .sl-ph .ph3{width:29%;top:54%}.slide .sl-ph .ph3-1{top:58%}}
@@ -629,13 +630,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=9376a0f"></script>
-<script src="js/core.js?v=9376a0f"></script>
-<script src="js/home.js?v=9376a0f"></script>
-<script src="js/write.js?v=9376a0f"></script>
-<script src="js/inbox.js?v=9376a0f"></script>
-<script src="js/story.js?v=9376a0f"></script>
-<script src="js/recap.js?v=9376a0f"></script>
-<script src="js/main.js?v=9376a0f"></script>
+<script src="config.js?v=decc053"></script>
+<script src="js/core.js?v=decc053"></script>
+<script src="js/home.js?v=decc053"></script>
+<script src="js/write.js?v=decc053"></script>
+<script src="js/inbox.js?v=decc053"></script>
+<script src="js/story.js?v=decc053"></script>
+<script src="js/recap.js?v=decc053"></script>
+<script src="js/main.js?v=decc053"></script>
 </body>
 </html>
