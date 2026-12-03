@@ -234,7 +234,7 @@
       const dt = last ? Math.min(t - last, 100) : 0; last = t;
       if (wait > 0) wait -= dt; else y -= (SPEED * spd * dt) / 1000;
       roll.style.transform = `translateY(${y}px)`;
-      if (y <= -roll.offsetHeight) { if (!done) { done = true; if (!ending) st.classList.remove("cr-on"); el.classList.add("out"); setTimeout(close, 600); } return; }
+      if (y <= -roll.offsetHeight) { if (!done) { done = true; setTimeout(fadeOut, 1000); } return; } // 다 올라가면 1초 여운
       raf = requestAnimationFrame(step);
     };
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) raf = requestAnimationFrame(step);
@@ -242,6 +242,14 @@
     el.addEventListener("pointerdown", (e) => { if (e.target.closest(".cx")) return; clearTimeout(hold); hold = setTimeout(() => rate(2), 180); });
     ["pointerup", "pointercancel", "pointerleave"].forEach((t) => el.addEventListener(t, up));
     el.addEventListener("contextmenu", (e) => e.preventDefault());
+    // 끝: 검은 화면에서 천천히 투명해지며 뒤 화면(정식 엔딩이면 홈, 이스터에그면 마지막 장)이 드러남
+    const fadeOut = () => {
+      if (!el.isConnected) return;
+      st.classList.remove("cr-on");
+      if (ending) { document.body.appendChild(el); el.classList.add("solo"); finish(); }
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("out")));
+      setTimeout(() => (ending ? el.remove() : close()), 1300);
+    };
     const close = () => { cancelAnimationFrame(raf); el.remove(); st.classList.remove("cr-on"); if (ending) return finish(); if (!was) setPaused(false); }; // 정식 엔딩이면 끝나고 홈으로
     el.querySelector(".cx").onclick = (e) => { e.stopPropagation(); close(); };
     el.onclick = (e) => e.stopPropagation(); // 크레딧 위 탭으로 장이 넘어가지 않게
