@@ -214,7 +214,7 @@
     const el = document.createElement("div");
     el.className = "credits"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "엔딩 크레딧");
     el.innerHTML = `<button class="cx" aria-label="크레딧 닫기">✕</button><div class="roll">
-      <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.03 — 2026.12</p>
+      <p class="ck">LIKELION YONSEI</p><h3>14th</h3><p class="cs">2026.01 — 2026.12</p>
       ${sec}
       <div class="clogo"><img src="img/recap/yonsei-seal.png" alt="연세대학교" loading="eager"><p>연세대학교 멋쟁이사자처럼</p></div>
       <div class="clogo ll"><img src="img/recap/likelion-logo.svg" alt="멋쟁이사자처럼"><p>LIKELION</p></div>
