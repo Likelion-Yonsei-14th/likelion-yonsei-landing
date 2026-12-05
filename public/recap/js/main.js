@@ -61,4 +61,15 @@
     App.render();
     stats.then(() => { if ((location.hash.replace("#", "") || "home") === "home" && !$("#veil").classList.contains("on")) App.render(); });
   })();
+
+  // 손글씨 폰트(나눔펜)는 구글 폰트가 한글을 93묶음으로 나눠 필요할 때만 받음.
+  // '괘'처럼 드문 글자가 든 묶음이 늦게 오면 그 글자만 폰 기본 글씨체로 보여서, 화면이 뜬 뒤 한글 전체(약 1.3MB)를 미리 받아 둠
+  const warmFont = () => {
+    try {
+      let s = ""; for (let c = 0xac00; c <= 0xd7a3; c++) s += String.fromCharCode(c);
+      for (let c = 0x3131; c <= 0x318e; c++) s += String.fromCharCode(c); // 자음·모음 낱자
+      document.fonts.load('28px "Nanum Pen Script"', s).catch(() => {});
+    } catch {}
+  };
+  if (document.readyState === "complete") setTimeout(warmFont, 1500); else addEventListener("load", () => setTimeout(warmFont, 1500), { once: true });
 })();
