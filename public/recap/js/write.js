@@ -177,7 +177,10 @@
       document.querySelectorAll("[data-stk]").forEach((x) => x.classList.toggle("on", x.dataset.stk === draft.sticker));
       $("#stkin").classList.toggle("on", !STICKERS.includes(draft.sticker)); saveDraft(to); };
     document.querySelectorAll("[data-stk]").forEach((b) => (b.onclick = () => { $("#stkin").value = ""; setStk(b.dataset.stk); }));
-    $("#stkin").oninput = (e) => { const g = firstGrapheme(e.target.value.trim()); if (g) { e.target.value = g; setStk(g); } };
+    // 한글 조합 중(예: 고 → 괘)에 값을 덮어쓰면 조합이 끊겨 겹모음 글자가 안 써짐 → 조합이 끝난 뒤에만 첫 글자로 정리
+    const stkApply = (el) => { const g = firstGrapheme(el.value.trim()); if (g) { if (el.value !== g) el.value = g; setStk(g); } };
+    $("#stkin").oninput = (e) => { if (e.isComposing) return; stkApply(e.target); };
+    $("#stkin").addEventListener("compositionend", (e) => stkApply(e.target));
     let t;
     $("#tx").oninput = (e) => { draft.body = e.target.value; $("#cnt").textContent = `${draft.body.length}/600`; clearTimeout(t); t = setTimeout(() => saveDraft(to), 400); };
     $("#anon").onchange = (e) => (draft.anonymous = e.target.checked);
