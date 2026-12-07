@@ -124,9 +124,9 @@
 
   function picker() {
     const pool = () => S.members.filter((m) => m.rp !== false && m.name !== S.me && !S.assigned.includes(m.name) && !S.extra.includes(m.name));
-    openSheet(`<h3>누구에게 더 쓸까요?</h3><p class="hint">필수 ${REQUIRED}명 말고도 고마운 사람이 있다면 추가해 주세요.</p>
-      <input class="srch" id="q" placeholder="이름 검색" aria-label="이름 검색"><div class="plist" id="pl"></div>
-      <div class="foot"><button class="b2" data-close>닫기</button></div>`);
+    openSheet(`<button class="sx" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3>누구에게 더 쓸까요?</h3><p class="hint">필수 ${REQUIRED}명 말고도 고마운 사람이 있다면 추가해 주세요.</p>
+      <input class="srch" id="q" placeholder="이름 검색" aria-label="이름 검색"><div class="plist" id="pl"></div>`);
     const draw = () => {
       const q = $("#q").value.trim();
       $("#pl").innerHTML = pool().filter((m) => !q || m.name.includes(q)).map((m) =>
@@ -142,7 +142,8 @@
     const saved = store.get(dkey(to));
     const restored = saved && saved.body && saved.body !== cur.body;
     draft = restored ? { ...cur, ...saved } : { ...cur };
-    openSheet(`<h3>To. ${esc(to)}</h3>
+    openSheet(`<button class="sx" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3>To. ${esc(to)}</h3>
       <p class="hint">${esc(part(to))} · 우리의 마지막 날 ${esc(to)}님만 볼 수 있어요. 공개 전까지 언제든 다시 고칠 수 있어요.</p>
       ${restored ? `<p class="hint saved">✎ 쓰다 만 글을 불러왔어요.</p>` : ""}
       <div class="paper p-${esc(draft.paper)}" id="pp"><textarea id="tx" maxlength="600" placeholder="1년 동안 고마웠던 순간, 기억나는 장면, 하고 싶었던 말…">${esc(draft.body)}</textarea><div class="count" id="cnt">${draft.body.length}/600</div><span class="st" id="pst">${esc(draft.sticker)}</span></div>
@@ -152,7 +153,7 @@
       <div class="row ph"><span class="lb">사진</span><div class="phbox" id="phbox"></div><input type="file" id="phin" accept="image/*" hidden></div>
       <div class="row"><label class="tog"><input type="checkbox" id="anon" ${draft.anonymous ? "checked" : ""}> 익명으로 보내기 <span style="color:var(--dim);font-size:13px">(‘익명의 사자’로 표시)</span></label></div>
       <div class="err" id="werr"></div>
-      <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2" data-close>닫기</button><button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
+      <div class="foot">${S.sent[to] ? `<button class="b2 del" id="del">지우기</button>` : ""}<button class="b2 pri" id="save">${S.sent[to] ? "고쳐서 보내기" : "보내기"}</button></div>
       <p class="hint" style="margin:10px 0 0;text-align:right;font-size:12px">쓰는 중인 글은 이 기기에 자동 저장돼요.</p>`, { guard: true });
     App.onSheetClose = () => saveDraft(to);
     // 사진(선택 1장): phNew 가 undefined 면 그대로, "" 면 빼기, 문자열이면 새 사진
