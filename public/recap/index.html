@@ -10,7 +10,7 @@
 <meta property="og:title" content="LIKELION YONSEI 14기 롤링페이퍼 ✉️">
 <meta property="og:description" content="한 해 동안 아껴 둔 말을 여섯 사람에게. 12월 28일, 우리의 마지막 날 함께 열려요.">
 <meta property="og:url" content="https://likelion-yonsei-landing-ebon.vercel.app/recap">
-<meta property="og:image" content="https://likelion-yonsei-landing-ebon.vercel.app/recap/og.png?v=703b647">
+<meta property="og:image" content="https://likelion-yonsei-landing-ebon.vercel.app/recap/og.png?v=9accac4">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#151413">
@@ -654,6 +654,36 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 .e-spk i:nth-child(6){--dx:30px;--dy:-70px;animation-delay:.4s!important;font-size:7px}
 @keyframes spk{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(40deg)}}
 @media (prefers-reduced-motion:reduce){.e-spk{display:none}}
+
+/* ── 리캡 오프닝 초대장 봉투 ── */
+.inv{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,5vh,40px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),radial-gradient(70% 55% at 50% 48%,#2a1a10 0,#120c08 70%);color:#f5e9d6;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;transition:opacity .6s ease}
+.inv-x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#f5e9d6;display:grid;place-items:center;cursor:pointer}
+.inv-k{margin:0;font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;letter-spacing:.12em;opacity:.8}
+.inv-t{margin:0;font-size:12px;letter-spacing:.3em;opacity:.55;animation:invBlink 2.4s ease-in-out infinite}
+@keyframes invBlink{50%{opacity:.2}}
+.ienv{position:relative;width:min(78vw,330px);aspect-ratio:330/226;perspective:900px;filter:drop-shadow(0 26px 30px rgba(0,0,0,.55))}
+.ienv>div{position:absolute;inset:0}
+.ib{background:linear-gradient(180deg,#a34400,#c95a08);border-radius:6px}
+.icard{inset:8% 7% auto!important;height:84%;z-index:2;border-radius:3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),#fbf6ea;outline:1px solid rgba(120,60,20,.25);outline-offset:-7px;color:#7a2c00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;transition:transform 1s cubic-bezier(.2,.75,.25,1) .95s}
+.icard small{font-size:9px;font-weight:800;letter-spacing:.32em}
+.icard b{font-family:"Gowun Batang",serif;font-size:clamp(34px,10vw,46px);line-height:1.05;color:#d95a00}
+.icard i{width:28px;height:1px;background:currentColor;opacity:.4;margin:6px 0 4px}
+.icard span{font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;letter-spacing:.04em}
+.icard em{font-style:normal;font-size:10px;letter-spacing:.18em;opacity:.7;margin-top:4px}
+.ifront{z-index:3;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),linear-gradient(175deg,#ff8a2a,#ec6a0c 60%,#d85d06);clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.iflap{z-index:4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),linear-gradient(180deg,#ff9440,#f07614);clip-path:polygon(0 0,100% 0,50% 66%);transform-origin:50% 0;transition:transform .7s cubic-bezier(.5,0,.3,1) .45s,z-index 0s .8s;border-radius:6px 6px 0 0}
+.iseal{inset:auto;left:50%!important;top:66%!important;width:26%;aspect-ratio:1;z-index:5;transform:translate(-50%,-50%);transition:transform .55s cubic-bezier(.45,.05,.3,1),opacity .45s ease .1s}
+.iseal svg{width:100%;height:100%;display:block;overflow:visible}
+.inv:not(.open) .iseal{animation:glow 2.6s ease-in-out infinite}
+.inv.open{cursor:default}
+.inv.open .inv-t{animation:none;opacity:0;transition:opacity .3s}
+.inv.open .iseal{transform:translate(-30%,-10%) rotate(28deg) scale(.7);opacity:0}
+.inv.open .iflap{transform:rotateX(180deg);z-index:1}
+.inv.open .icard{transform:translateY(-62%)}
+.inv.go{opacity:0;pointer-events:none}
+.inv.go .ienv{transform:scale(1.15);transition:transform .6s ease}
+@media (min-width:700px){.ienv{width:340px}}
+@media (prefers-reduced-motion:reduce){.inv *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -671,13 +701,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=703b647"></script>
-<script src="js/core.js?v=703b647"></script>
-<script src="js/home.js?v=703b647"></script>
-<script src="js/write.js?v=703b647"></script>
-<script src="js/inbox.js?v=703b647"></script>
-<script src="js/story.js?v=703b647"></script>
-<script src="js/recap.js?v=703b647"></script>
-<script src="js/main.js?v=703b647"></script>
+<script src="config.js?v=9accac4"></script>
+<script src="js/core.js?v=9accac4"></script>
+<script src="js/home.js?v=9accac4"></script>
+<script src="js/write.js?v=9accac4"></script>
+<script src="js/inbox.js?v=9accac4"></script>
+<script src="js/story.js?v=9accac4"></script>
+<script src="js/recap.js?v=9accac4"></script>
+<script src="js/main.js?v=9accac4"></script>
 </body>
 </html>

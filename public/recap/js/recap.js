@@ -302,18 +302,51 @@
   const next = () => { if (i < list.length - 1) { i++; draw(); } else if (official()) credits($("#story")); };
   const prev = () => { if (i > 0) { i--; draw(); } };
 
+  /* ---------- 오프닝: 실링 찍힌 초대장 봉투 → 눌러서 열면 초대장이 올라오고 리캡 시작 ---------- */
+  const invite = (st) => {
+    const X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    st.className = "story on";
+    st.innerHTML = `<div class="inv" role="button" tabindex="0" aria-label="초대장 봉투 열기">
+      <button class="x inv-x" aria-label="닫기">${X}</button>
+      <p class="inv-k">✦&nbsp; 열네 번째 겨울 &nbsp;✦</p>
+      <div class="ienv">
+        <div class="ib"></div>
+        <div class="icard"><small>LIKELION YONSEI</small><b>14th</b><i></i><span>당신을 초대합니다</span><em>2026.01 — 2026.12</em></div>
+        <div class="ifront"></div>
+        <div class="iflap"></div>
+        <div class="iseal">${App.sealSVG ? App.sealSVG("R") : ""}</div>
+      </div>
+      <p class="inv-t">눌러서 열기</p>
+    </div>`;
+    requestAnimationFrame(() => { const v = st.querySelector(".inv"); v && v.focus({ preventScroll: true }); });
+  };
+  const openInvite = (st) => {
+    const v = st.querySelector(".inv"); if (!v || v.classList.contains("open")) return;
+    v.classList.add("open"); try { navigator.vibrate && navigator.vibrate(12); } catch {}
+    const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 초대장이 다 올라오면 첫 장을 뒤에 깔고 봉투 화면만 서서히 걷어냄
+    setTimeout(() => {
+      if (!st.classList.contains("on") || !v.isConnected) return;
+      draw(); st.appendChild(v);
+      requestAnimationFrame(() => v.classList.add("go"));
+      setTimeout(() => v.remove(), 700);
+    }, rm ? 0 : 2300);
+  };
+
   App.views.recap = App.views.home; // 배경은 홈
   App.startStory = () => {
     if (!S.recap.length) return;
     if (!S.stats && !App.bootFlight) App.getStats().then((st) => { S.stats = st; }).catch(() => {}); // 리캡으로 바로 들어와도 실시간 개수 표시
-    i = 0; list = withExtra([]); const st = $("#story"); st.classList.add("on"); draw();
+    i = 0; list = withExtra([]); const st = $("#story"); st.classList.add("on");
+    invite(st); // 첫 장 전에 초대장 봉투부터 (열면 그때 draw)
     build().then((l) => { // 지금 보는 장은 그대로 두고 목록만 교체. 칸 수가 바뀔 때(공개 후 부원 스토리)만 다시 그림
       const cur = list[i], k = l.indexOf(cur), changed = l.length !== list.length || k < 0;
       list = l; if (k >= 0) i = k;
-      if (changed && $("#story").classList.contains("on")) draw();
+      if (changed && $("#story").classList.contains("on") && !$("#story .inv")) draw();
     });
     st.onclick = (e) => {
       if (e.target.closest(".x")) return App.stopStory(true);
+      if (st.querySelector(".inv:not(.go)")) return openInvite(st);
       if (e.target.closest(".pz")) return setPaused(!paused);
       if (e.target.closest("[data-credits]")) return credits(st);
       const nv = e.target.closest(".snav"); if (nv) return nv.dataset.d < 0 ? prev() : next();
@@ -333,6 +366,7 @@
   };
   document.addEventListener("keydown", (e) => {
     if (!$("#story").classList.contains("on")) return;
+    if ($("#story .inv:not(.go)")) { if (e.key === "Escape") App.stopStory(true); else if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); openInvite($("#story")); } return; }
     const cr = $("#story .credits"); if (cr) { if (e.key === "Escape") cr.querySelector(".cx").click(); return; }
     if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
     if (e.key === "ArrowLeft") prev();
