@@ -34,6 +34,9 @@
       <g transform="translate(-.5 -.6)" fill="#fff" opacity=".28">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g>
       <g fill="#7a2c00" opacity=".85">${LOGO.map((d) => `<path d="${d}"/>`).join("")}</g></g>
     <ellipse cx="141" cy="104" rx="7" ry="3" fill="#fff" opacity=".35" transform="rotate(-28 146 106)"/></svg>`;
+  // 리캡 오프닝 봉투에서도 같은 실링을 씀 (id가 겹치지 않게 접미사를 붙여 그라디언트까지 함께 넘김)
+  App.sealSVG = (k) => (seal.replace('aria-hidden="true">', `aria-hidden="true">${DEFS}`))
+    .replace(/id="(\w+)"/g, `id="$1${k}"`).replace(/url\(#(\w+)\)/g, `url(#$1${k})`).replace(/href="#(\w+)"/g, `href="#$1${k}"`);
   // 층: 봉투 안쪽 → 편지지 → 앞주머니 → 뚜껑 → 실링 (열릴 때 뚜껑이 뒤로 넘어가고 편지지가 올라옴)
   const envelope = (n, open) => `<div class="envx${open ? " can" : ""}" ${open ? `role="button" tabindex="0" aria-label="봉투 열기, ${n}개의 롤링페이퍼"` : `role="img" aria-label="연세대 멋사 실링왁스로 봉인된 편지봉투, ${n}개 도착"`}>
     <svg class="e-back" viewBox="0 0 320 232" aria-hidden="true">${DEFS}<ellipse cx="160" cy="216" rx="140" ry="9" fill="#000" opacity=".35"/><rect x="12" y="20" width="296" height="186" rx="8" fill="url(#ei)"/></svg>
