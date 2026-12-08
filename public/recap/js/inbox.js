@@ -42,6 +42,7 @@
       <path d="M14 204 L132 116 M306 204 L188 116" stroke="#e2d2b6" stroke-width="2" fill="none"/></svg>
     <svg class="e-flap" viewBox="0 0 320 232" aria-hidden="true"><path d="M12 26 Q12 20 20 20 L300 20 Q308 20 308 26 L172 128 Q160 137 148 128 Z" fill="url(#ef)" filter="url(#sh)"/><clipPath id="fc"><path d="M12 26 Q12 20 20 20 L300 20 Q308 20 308 26 L172 128 Q160 137 148 128 Z"/></clipPath><g class="e-mark" clip-path="url(#fc)"><circle cx="160" cy="128" r="30" fill="#e8640a" opacity=".1"/><circle cx="160" cy="128" r="26" fill="none" stroke="#c95400" stroke-opacity=".18" stroke-width="1.5"/></g></svg>
     <div class="e-seal"><span class="l">${seal}</span></div>
+    ${open ? `<div class="e-spk" aria-hidden="true">${"<i>✦</i>".repeat(6)}</div>` : ""}
   </div>`;
 
   // 내 롤링페이퍼에 들어올 때마다 봉투 개봉부터 다시 시작 (다 읽고 닫으면 그때만 전체보기 벽)
@@ -88,8 +89,10 @@
   let at = 0, busy = false;
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const photo = (m, cls) => (m.img ? App.polaroid("id:" + m.img, { id: m.img }, cls) : "");
+  // 소인: 우표 위에 반쯤 걸친 날짜 도장
+  const POST = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width=".8"/><path id="pm" d="M32 32 m-24 0 a24 24 0 1 1 48 0 a24 24 0 1 1 -48 0" fill="none"/><text font-size="5.4" font-weight="700" fill="currentColor" letter-spacing=".6"><textPath href="#pm" startOffset="2">LIKELION YONSEI ✦ 14TH ✦ SEOUL ✦</textPath></text><text x="32" y="30" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">12.28</text><text x="32" y="39" text-anchor="middle" font-size="5.5" font-weight="700" fill="currentColor">2026</text></svg>';
   const letter = (i) => { const m = data.messages[i];
-    return `<article class="lt p-${esc(m.paper)}">${photo(m)}<p>${esc(m.body)}</p><footer><span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></footer></article>`; };
+    return `<article class="lt p-${esc(m.paper)}"><header class="lh"><span class="to">To. ${esc(data.name)}</span><span class="stamp"><b></b><i>${esc(m.sticker)}</i>${POST}</span></header>${photo(m)}<p>${esc(m.body)}</p><footer><span class="who">${who(m)}</span></footer></article>`; };
   const CHL = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', CHR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function openReader(i) {
     at = i;
@@ -134,7 +137,7 @@
   // 봉인 해제: 실링이 갈라지고 → 뚜껑이 넘어가고 → 편지지가 올라온 뒤 읽기 화면
   function unseal(env) {
     if (env.classList.contains("opening")) return;
-    env.classList.add("opening"); const tap = $("#tap"); if (tap) tap.textContent = "여는 중…";
+    env.classList.add("opening"); try { navigator.vibrate && navigator.vibrate(12); } catch {} const tap = $("#tap"); if (tap) tap.textContent = "여는 중…";
     setTimeout(() => openReader(0), reduce() ? 0 : 2350);
   }
 

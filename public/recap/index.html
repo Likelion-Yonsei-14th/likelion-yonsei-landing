@@ -10,7 +10,7 @@
 <meta property="og:title" content="LIKELION YONSEI 14기 롤링페이퍼 ✉️">
 <meta property="og:description" content="한 해 동안 아껴 둔 말을 여섯 사람에게. 12월 28일, 우리의 마지막 날 함께 열려요.">
 <meta property="og:url" content="https://likelion-yonsei-landing-ebon.vercel.app/recap">
-<meta property="og:image" content="https://likelion-yonsei-landing-ebon.vercel.app/recap/og.png?v=7fb59c9">
+<meta property="og:image" content="https://likelion-yonsei-landing-ebon.vercel.app/recap/og.png?v=703b647">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#151413">
@@ -88,7 +88,7 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:
 .note::before{content:"";position:absolute;top:-10px;left:50%;width:64px;height:20px;margin-left:-32px;background:rgba(255,255,255,.38);transform:rotate(-3deg)}
 .note .who{display:block;text-align:right;font-size:20px;margin-top:8px;opacity:.75;padding-right:30px}
 .note .st{position:absolute;right:10px;bottom:8px;font-size:22px;font-family:system-ui}
-.p-cream{background:#fbf3df}.p-pink{background:#ffd9df}.p-mint{background:#cdeedd}.p-sky{background:#d3e6fb}.p-lilac{background:#e3d9fb}.p-lemon{background:#fff1a6}
+.p-cream{--pc:#fbf3df}.p-pink{--pc:#ffd9df}.p-mint{--pc:#cdeedd}.p-sky{--pc:#d3e6fb}.p-lilac{--pc:#e3d9fb}.p-lemon{--pc:#fff1a6}:is(.p-cream,.p-pink,.p-mint,.p-sky,.p-lilac,.p-lemon){background:var(--pc)}
 .sample{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--dim)}
 /* write */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
@@ -622,6 +622,38 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 #story .slide .k::before{content:"✦";display:inline-block;margin-right:.45em;font-size:.7em;vertical-align:.12em;opacity:.7}
 #story .slide>.cr::before,#story .slide>.cr::after{content:"✦";margin:0 .7em;font-size:.85em}
 @media (prefers-reduced-transparency:reduce){#story .slide{background-image:none}}
+
+/* ── 편지지 고급화: 크림에 섞은 파스텔 + 종이 결 + 안쪽 헤어라인 + 우표·소인 + 명조 To/From ── */
+.lt,.note{--ink:#2b2620;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--pc,#fbf3df) 52%,#fbf6ea)}
+.lt{border-radius:3px;outline:1px solid rgba(43,38,32,.16);outline-offset:-12px;padding:30px 30px 22px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 2px 3px rgba(0,0,0,.18),0 30px 60px -18px rgba(0,0,0,.7)}
+.lt .lh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 14px}
+.lt .to{font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;letter-spacing:.02em;opacity:.78;padding-top:6px}
+.lt .to::after{content:"";display:block;width:34px;height:1px;margin-top:10px;background:currentColor;opacity:.35}
+.lt .stamp{position:relative;flex:none;width:58px;height:68px;margin:-4px -2px 0 0;display:grid;place-items:center;transform:rotate(4deg);filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.22))}
+.lt .stamp b{position:absolute;inset:0;background:#fffdf6;-webkit-mask:radial-gradient(circle 2.3px at 50% 50%,#0000 95%,#000) -3px -3px/6px 6px,linear-gradient(#000 0 0) 4px 4px/calc(100% - 8px) calc(100% - 8px) no-repeat;mask:radial-gradient(circle 2.3px at 50% 50%,#0000 95%,#000) -3px -3px/6px 6px,linear-gradient(#000 0 0) 4px 4px/calc(100% - 8px) calc(100% - 8px) no-repeat}
+.lt .stamp b::after{content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--pc,#fbf3df) 70%,#000 12%)}
+.lt .stamp i{position:relative;font-style:normal;font-size:30px;font-family:system-ui;line-height:1}
+.lt .stamp svg{position:absolute;left:-30px;top:20px;width:62px;height:62px;transform:rotate(-14deg);color:rgba(70,40,25,.42);pointer-events:none}
+.lt p{background-image:linear-gradient(transparent calc(100% - 1px),rgba(43,38,32,.09) 0)}
+.lt footer{margin-top:16px;font-family:"Gowun Batang",serif;font-weight:700;font-size:15px;letter-spacing:.02em;opacity:.78}
+.lt footer .who{display:inline-flex;align-items:center;gap:10px}
+.lt footer .who::before{content:"";width:34px;height:1px;background:currentColor;opacity:.35}
+.note{outline:1px solid rgba(43,38,32,.12);outline-offset:-7px;border-radius:2px}
+/* 개봉 연출: 따뜻한 빛 + 금빛 ✦ 가루 */
+.unseal .env{position:relative}
+.unseal .env::before{content:"";position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;background:radial-gradient(closest-side,rgba(255,170,80,.42),rgba(255,120,30,.14) 45%,transparent 70%);opacity:0;pointer-events:none;transition:opacity 1.2s .2s,transform 1.8s .2s cubic-bezier(.2,.7,.2,1)}
+.unseal .env:has(.opening)::before{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.e-spk{z-index:6;pointer-events:none}
+.e-spk i{position:absolute;left:50%;top:55%;font-style:normal;font-size:12px;color:#ffc46b;opacity:0;text-shadow:0 0 8px rgba(255,170,60,.9)}
+.envx.opening .e-spk i{animation:spk 1.4s cubic-bezier(.2,.7,.3,1) forwards}
+.e-spk i:nth-child(1){--dx:-70px;--dy:-90px;animation-delay:.35s!important}
+.e-spk i:nth-child(2){--dx:60px;--dy:-110px;animation-delay:.45s!important;font-size:9px}
+.e-spk i:nth-child(3){--dx:-110px;--dy:-40px;animation-delay:.55s!important;font-size:8px}
+.e-spk i:nth-child(4){--dx:105px;--dy:-55px;animation-delay:.5s!important}
+.e-spk i:nth-child(5){--dx:-20px;--dy:-130px;animation-delay:.65s!important;font-size:10px}
+.e-spk i:nth-child(6){--dx:30px;--dy:-70px;animation-delay:.4s!important;font-size:7px}
+@keyframes spk{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.e-spk{display:none}}
 </style>
 </head>
 <body>
@@ -639,13 +671,13 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=7fb59c9"></script>
-<script src="js/core.js?v=7fb59c9"></script>
-<script src="js/home.js?v=7fb59c9"></script>
-<script src="js/write.js?v=7fb59c9"></script>
-<script src="js/inbox.js?v=7fb59c9"></script>
-<script src="js/story.js?v=7fb59c9"></script>
-<script src="js/recap.js?v=7fb59c9"></script>
-<script src="js/main.js?v=7fb59c9"></script>
+<script src="config.js?v=703b647"></script>
+<script src="js/core.js?v=703b647"></script>
+<script src="js/home.js?v=703b647"></script>
+<script src="js/write.js?v=703b647"></script>
+<script src="js/inbox.js?v=703b647"></script>
+<script src="js/story.js?v=703b647"></script>
+<script src="js/recap.js?v=703b647"></script>
+<script src="js/main.js?v=703b647"></script>
 </body>
 </html>
