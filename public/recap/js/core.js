@@ -225,13 +225,19 @@ window.App = (() => {
       const d = this.db;
       if (action === "login") return { name: "우태호", part: "백엔드", assigned: d.assigned, sent: d.sent, revealAt: this.reveal.toISOString(), revealed: d.revealed };
       if (action === "write") {
+        if (d.revealed && (!d.assigned.includes(p.to) || d.sent.some((m) => m.to === p.to))) return { error: "롤링페이퍼가 공개되어 이제 편지를 쓰거나 고칠 수 없어요." };
         d.imgs = d.imgs || {}; if (p.img !== undefined) d.imgs[p.to] = p.img;
         const i = d.sent.findIndex((m) => m.to === p.to); const row = { to: p.to, body: p.body, paper: p.paper, sticker: p.sticker, anonymous: !!p.anonymous, img: !!d.imgs[p.to] };
         if (i >= 0) d.sent[i] = row; else { d.sent.push(row); d.total++; }
         return { ok: true };
       }
       if (action === "delete") { const i = d.sent.findIndex((m) => m.to === p.to); if (i >= 0) { d.sent.splice(i, 1); d.total--; } return { ok: true }; }
-      if (action === "inbox") return d.revealed ? { locked: false, name: "우태호", count: d.inbox.length, messages: d.inbox } : { locked: true, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
+      if (action === "inbox") {
+        if (!d.revealed) return { locked: true, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
+        const left = d.assigned.filter((t) => !d.sent.some((m) => m.to === t)); // 서버와 같게: 필수 6통을 다 써야 열림
+        if (left.length) return { locked: true, needWrite: true, left, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
+        return { locked: false, name: "우태호", count: d.inbox.length, messages: d.inbox };
+      }
       if (action === "mystory") return { story: d.story ? { name: "우태호", part: "백엔드", ...d.story } : null };
       if (action === "savestory") { d.story = { meta: p.meta, img: p.img }; return { ok: true }; }
       if (action === "delstory") { d.story = null; return { ok: true }; }
