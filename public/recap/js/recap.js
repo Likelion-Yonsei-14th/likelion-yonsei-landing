@@ -73,7 +73,7 @@
     st.className = `story on t-${esc(s.tone)}`;
     st.innerHTML = `<div class="bars">${list.map((_, k) => `<i><b style="width:${k < i ? 100 : 0}%"></b></i>`).join("")}</div>
       <button class="pz" aria-label="일시정지"></button><button class="x" aria-label="리캡 닫기">×</button>${navs()}
-      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k, a) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}${s.cta && k === a.length - 1 && !official() ? `<button class="pop" data-credits aria-label="엔딩 크레딧 보기">🍿</button>` : ""}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
+      <div class="slide t-${esc(s.tone)}${s.merge ? " pmx" : ""}${s.img ? " ph" : ""}${s.align === "right" ? " ar" : ""}" aria-live="polite" data-fx="${s.confetti ? 1 : s.swarm ? 2 : ""}">${s.merge ? `<i class="pflood" aria-hidden="true"></i>` : ""}${s.phones && App.storyPhones ? `<div class="mp-bg sl-ph" aria-hidden="true">${App.storyPhones()}</div>` : ""}${s.img ? `<img class="sp" src="${esc(s.img)}" alt="" style="object-position:${esc(s.pos || "center")}">` : ""}${instax(s)}${s.img ? "" : `<i class="gnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</i>`}<div class="k">${esc(s.kicker)}</div><p class="bg">${big}</p>${s.sub ? `<div class="sb">${s.sub.split("\n").map((l, k, a) => `<span class="sl${s.fit === k ? " fit" : ""}">${esc(l)}${s.cta && k === a.length - 1 && !official() ? `<button class="pop" data-credits aria-label="엔딩 크레딧 보기">🍿</button>` : ""}</span>`).join("")}</div>` : ""}${parts}${miles}${cta}<div class="cr">© 2026 LIKELION YONSEI</div></div>`;
     preload(); tick(); paint();
     eggDrag(st);
     // merge: 합쳐진 검은 막대 자리에서 검은 바탕이 화면 전체로 퍼짐 — 시작 모양을 막대 상자 위치에 맞춤
@@ -324,13 +324,10 @@
     const v = st.querySelector(".inv"); if (!v || v.classList.contains("open")) return;
     v.classList.add("open"); try { navigator.vibrate && navigator.vibrate(12); } catch {}
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // 초대장이 다 올라오면 첫 장을 뒤에 깔고 봉투 화면만 서서히 걷어냄
-    setTimeout(() => {
-      if (!st.classList.contains("on") || !v.isConnected) return;
-      draw(); st.appendChild(v);
-      requestAnimationFrame(() => v.classList.add("go"));
-      setTimeout(() => v.remove(), 700);
-    }, rm ? 0 : 2300);
+    // 초대장이 올라오면(약 1초) 봉투 화면을 먼저 완전히 걷어낸 뒤 첫 장을 그려서 제목과 겹치지 않게
+    const done = () => { if (!v.isConnected) return; clearTimeout(t1); if (st.classList.contains("on")) draw(); else v.remove(); }; // draw()가 봉투 화면을 첫 장으로 바꿔 끼움
+    const t1 = setTimeout(() => { v.classList.add("go"); setTimeout(done, 280); }, rm ? 0 : 1050);
+    v.onclick = (e) => { e.stopPropagation(); if (e.target.closest(".x")) return App.stopStory(true); done(); }; // 여는 중 한 번 더 누르면 바로 시작
   };
 
   App.views.recap = App.views.home; // 배경은 홈
