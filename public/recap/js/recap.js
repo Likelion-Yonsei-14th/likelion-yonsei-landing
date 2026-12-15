@@ -324,13 +324,10 @@
     const v = st.querySelector(".inv"); if (!v || v.classList.contains("open")) return;
     v.classList.add("open"); try { navigator.vibrate && navigator.vibrate(12); } catch {}
     const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // 초대장이 다 올라오면 첫 장을 뒤에 깔고 봉투 화면만 서서히 걷어냄
-    setTimeout(() => {
-      if (!st.classList.contains("on") || !v.isConnected) return;
-      draw(); st.appendChild(v);
-      requestAnimationFrame(() => v.classList.add("go"));
-      setTimeout(() => v.remove(), 700);
-    }, rm ? 0 : 2300);
+    // 초대장이 올라오면(약 1초) 봉투 화면을 먼저 완전히 걷어낸 뒤 첫 장을 그려서 제목과 겹치지 않게
+    const done = () => { if (!v.isConnected) return; clearTimeout(t1); if (st.classList.contains("on")) draw(); else v.remove(); }; // draw()가 봉투 화면을 첫 장으로 바꿔 끼움
+    const t1 = setTimeout(() => { v.classList.add("go"); setTimeout(done, 280); }, rm ? 0 : 1050);
+    v.onclick = (e) => { e.stopPropagation(); if (e.target.closest(".x")) return App.stopStory(true); done(); }; // 여는 중 한 번 더 누르면 바로 시작
   };
 
   App.views.recap = App.views.home; // 배경은 홈
