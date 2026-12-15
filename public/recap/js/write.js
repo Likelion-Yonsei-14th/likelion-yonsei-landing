@@ -105,6 +105,13 @@
   }
 
   App.views.write = () => {
+    const leftNow = S.assigned.filter((n) => !S.sent[n]);
+    if (App.isRevealed() && leftNow.length) // 공개 뒤에도 필수를 다 못 쓴 사람은 남은 필수 편지만 쓸 수 있음
+      return `<div class="head wh"><div style="min-width:0"><h2>${esc(S.me)}님, 편지가 남았어요</h2>
+        <p class="lead" style="margin:0">편지 쓰기는 마감됐지만, 남은 ${leftNow.length}통을 쓰면 내 편지함이 바로 열려요.</p></div>
+        <div class="pring" role="img" aria-label="필수 ${S.assigned.length}명 중 ${S.assigned.length - leftNow.length}명 보냄">${ring(S.assigned.length - leftNow.length, S.assigned.length)}<b>${S.assigned.length - leftNow.length}<small>/${S.assigned.length}</small></b></div></div>
+        <p class="sec">남은 필수 ${leftNow.length}명</p>
+        <div class="grid">${leftNow.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>`;
     if (App.isRevealed()) return `<div class="wclosed"><p class="wc-k">편지 쓰기 마감</p><h2>모든 편지가<br>열렸어요</h2>
       <p class="lead">우리의 마지막 날, 함께 열어 본 그 마음들은 이제 그대로 간직할게요.<br>받은 편지는 MY PAPER에서 언제든 다시 볼 수 있어요.</p>
       <button class="b2 pri" data-go="inbox">내 롤링페이퍼 보기</button></div>`;
