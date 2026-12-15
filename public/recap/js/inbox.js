@@ -68,13 +68,26 @@
         <h2>${S.me ? esc(S.me) : ph("3em")}님에게<br>🧡 ${ph("1.4em")}개가 도착했어요</h2>
         <p class="lead">한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요.</p></div></section>`;
     }
+    // 필수 편지를 다 쓰고 돌아오면 잠긴 편지함 정보를 버리고 다시 받아 바로 열리게
+    if (data && data.needWrite && S.assigned.length && S.assigned.every((t) => S.sent[t])) data = null;
     if (!data) return App.skel.inbox();
     const n = Number(data.count) || 0;
     const peek = DEMO ? `<button class="toggle" id="peek">미리보기: ${data.locked ? "공개된 뒤 화면 보기" : "공개 전 화면으로"}</button>` : "";
     if (data.locked) {
+      // 필수 6통을 다 써야 내 편지함이 열림: 공개 전에도 진행 상황을 보여 주고, 공개 뒤 미완료면 남은 편지부터 쓰게 안내
+      const need = S.assigned.length || App.REQUIRED;
+      const left = data.needWrite ? data.left || [] : S.assigned.filter((t) => !S.sent[t]);
+      const done = Math.max(0, need - left.length);
+      const gate = !S.assigned.length && !data.needWrite ? "" : left.length
+        ? `<div class="gate"><p class="g-k">${data.needWrite ? "편지함이 아직 잠겨 있어요" : "열리기 전에 꼭!"}</p>
+            <p class="g-t">필수 ${need}통 중 <b>${done}통</b>을 썼어요. ${data.needWrite ? "남은 편지를 다 쓰면 바로 열려요." : `${need}통을 모두 써야 12월 28일에 내 편지함이 열려요.`}</p>
+            <div class="g-bar" role="img" aria-label="필수 ${need}통 중 ${done}통"><i style="width:${(done / need) * 100}%"></i></div>
+            <p class="g-left">남은 사람 · ${left.map(esc).join(", ")}</p>
+            <button class="b2 pri" data-go="write">남은 ${left.length}통 쓰러 가기</button></div>`
+        : `<div class="gate ok"><p class="g-t">✅ 필수 ${need}통 완료! 12월 28일 20:00에 함께 열어요.</p></div>`;
       return `<section class="sealed"><div class="env">${envelope(n, false)}</div><div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
-        <p class="lead">한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요.</p>${peek}</div></section>`;
+        <p class="lead">${data.needWrite ? "모두의 편지가 열렸어요. 내가 써야 할 편지를 마저 쓰면 내 편지함도 열려요." : "한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요."}</p>${gate}${peek}</div></section>`;
     }
     if (!data.messages.length) return `<h2>${esc(data.name)}님에게 온 편지</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
     if (!seen) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
@@ -186,13 +199,13 @@
     }
     if (data.locked) tick = setInterval(() => {
       if (location.hash !== "#inbox") return clearInterval(tick);
-      if (new Date() >= new Date(data.revealAt)) { data = null; clearInterval(tick); return App.render(); } // 공개 시각이 되면 자동으로 열림
+      if (!data.needWrite && new Date() >= new Date(data.revealAt)) { data = null; clearInterval(tick); return App.render(); } // 공개 시각이 되면 자동으로 열림
     }, 30000);
   };
 
   document.addEventListener("click", async (e) => {
     if (e.target.id !== "peek" || !DEMO) return;
-    Demo.db.revealed = !Demo.db.revealed; seen = false; data = null; App.render();
+    Demo.db.revealed = !Demo.db.revealed; S.revealed = Demo.db.revealed; seen = false; data = null; App.render();
   });
   let inflight = null;
   // 사진은 한 장에 2~3초라, 편지함이 열리면 봉투 여는 동안 뒤에서 미리 받아 둠
