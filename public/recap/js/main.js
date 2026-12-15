@@ -8,6 +8,7 @@
     // 쓰기·나만의 리캡은 홈에서 들어가는 화면이라 HOME 에 불을 켬
     const tab = v === "write" || v === "mine" ? "home" : v;
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === tab));
+    const lo = document.getElementById("logout"); if (lo) lo.hidden = !S.code; // 로그인했을 때만 로그아웃 버튼
     const view = App.views[v] ? v : "home";
     if (view !== "recap" && App.stopStory) App.stopStory(); // 뒤로 가기 등으로 리캡을 벗어나면 오버레이 닫기
     if (NEED_LOGIN.includes(view) && !S.me) {
@@ -26,7 +27,7 @@
     if (e.target.closest("[data-close]")) { App.closeSheet(); return; }
     // 바깥(어두운 영역) 탭: 쓰는 중인 편지는 실수로 닫히지 않게 무시
     if (e.target.id === "veil") { if (!$("#sheet").dataset.guard) App.closeSheet(); return; }
-    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); App.resetMine && App.resetMine(); location.hash = "home"; App.render(); }
+    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); App.resetMine && App.resetMine(); location.hash = "home"; App.render(); App.toast && App.toast("로그아웃했어요"); }
   });
   window.addEventListener("hashchange", App.render);
   document.addEventListener("keydown", (e) => {
