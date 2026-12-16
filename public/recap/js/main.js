@@ -3,6 +3,7 @@
   const { $, S } = App;
   const NEED_LOGIN = ["write", "inbox", "mine"];
 
+  try { if (sessionStorage.getItem("rp14:bye")) { sessionStorage.removeItem("rp14:bye"); setTimeout(() => App.toast && App.toast("로그아웃했어요"), 300); } } catch {}
   App.render = () => {
     const v = location.hash.replace("#", "") || "home";
     // 쓰기·나만의 리캡은 홈에서 들어가는 화면이라 HOME 에 불을 켬
@@ -27,7 +28,7 @@
     if (e.target.closest("[data-close]")) { App.closeSheet(); return; }
     // 바깥(어두운 영역) 탭: 쓰는 중인 편지는 실수로 닫히지 않게 무시
     if (e.target.id === "veil") { if (!$("#sheet").dataset.guard) App.closeSheet(); return; }
-    if (e.target.closest("#logout")) { App.logout(); App.resetInbox && App.resetInbox(); App.resetMine && App.resetMine(); location.hash = "home"; App.render(); App.toast && App.toast("로그아웃했어요"); }
+    if (e.target.closest("#logout")) { App.logout(); try { sessionStorage.setItem("rp14:bye", "1"); } catch {} location.replace(location.pathname + "#home"); location.reload(); } // 화면에 남은 내 정보(편지함·리캡·사진 캐시)까지 비우려고 새로고침
   });
   window.addEventListener("hashchange", App.render);
   document.addEventListener("keydown", (e) => {
