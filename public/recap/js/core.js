@@ -123,7 +123,11 @@ window.App = (() => {
     j.sent.forEach((m) => { if (!S.assigned.includes(m.to) && !S.extra.includes(m.to)) S.extra.push(m.to); });
     store.set("extra", S.extra);
   }
-  function logout() { store.del("code"); store.del("extra"); store.del("me"); Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] }); }
+  // 로그아웃: 코드·내 정보·추가 상대뿐 아니라 이 기기에 남은 편지 임시저장(draft:코드:받는사람)까지 지움 (공용 기기 대비)
+  function logout() {
+    try { Object.keys(localStorage).filter((k) => k.startsWith("rp14:") && k !== "rp14:stats").forEach((k) => localStorage.removeItem(k)); } catch {}
+    Object.assign(S, { code: null, me: null, assigned: [], sent: {}, extra: [] });
+  }
 
   /* ---------- 로그인 시트 ---------- */
   // 시트(모달): 열릴 때 뒤 화면 스크롤 잠금, 포커스는 시트 안으로
