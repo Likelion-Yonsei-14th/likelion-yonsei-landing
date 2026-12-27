@@ -114,7 +114,7 @@
         <div class="grid">${leftNow.map((n, i) => card(n, i, part(n), "필수")).join("")}</div>`;
     if (App.isRevealed()) return `<div class="wclosed"><p class="wc-k">편지 쓰기 마감</p><h2>모든 편지가<br>열렸어요</h2>
       <p class="lead">우리의 마지막 날, 함께 열어 본 그 마음들은 이제 그대로 간직할게요.<br>받은 편지는 MY PAPER에서 언제든 다시 볼 수 있어요.</p>
-      <button class="b2 pri" data-go="inbox">내 롤링페이퍼 보기</button></div>`;
+      <button class="b2 pri" data-go="inbox">내 롤링페이퍼 보기</button> <button class="b2" data-go="review">멋사 활동 후기</button></div>`;
     const need = S.assigned.length || REQUIRED, done = S.assigned.filter((n) => S.sent[n]).length, open = done >= need;
     const exDone = S.extra.filter((n) => S.sent[n]).length;
     // 제목 옆 링 안에 진행 숫자: 한눈에 '몇 장 남았는지'
@@ -126,7 +126,8 @@
       <p class="sec">내가 추가한 사람${S.extra.length ? ` · ${exDone}/${S.extra.length} 보냄` : ""}</p>
       <div class="grid">${S.extra.map((n, i) => card(n, i + 3, `${part(n)} · 내가 추가`, "쓰기", !S.sent[n])).join("")}
         ${open ? `<button class="card add" id="addp"><span class="plus">+</span><span>더 쓰고 싶은 사람<br><small>원하는 만큼 추가</small></span></button>`
-          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>`;
+          : `<button class="card add locked" id="addp" aria-disabled="true"><span class="plus">🔒</span><span>필수 ${need}명을 다 쓰면<br><small>추가 작성이 열려요 · ${need - done}명 남음</small></span></button>`}</div>
+      ${App.reviewLink}`;
   };
 
   function picker() {

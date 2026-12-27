@@ -701,6 +701,54 @@ html:has(.story.on),body:has(.story.on){overflow:hidden;overscroll-behavior:none
 nav .nlo{display:grid;place-items:center;width:34px;height:34px;margin-left:2px;border:0;border-radius:50%;background:transparent;color:var(--dim);cursor:pointer}
 nav .nlo:hover,nav .nlo:focus-visible{color:var(--ink);background:var(--wall2)}
 nav .nlo[hidden]{display:none}
+/* 멋사 활동 후기 */
+.rv{display:grid;gap:30px;max-width:1040px;margin:clamp(18px,4vh,48px) auto 40px}
+.rv-intro{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rv-intro h1{font-size:clamp(31px,5vw,50px);margin:0 0 14px;letter-spacing:-.045em}
+.rv-intro p,.rv-done p,.rv-load{font-size:15px;line-height:1.65;color:#c6bdb3;margin:0}
+.rv-intro img{flex:none;width:clamp(68px,20vw,120px);height:auto}
+.rv-link{display:block;margin:24px 0 0;color:var(--or2)}
+.rv-row{display:block;border:0;padding:0;margin:0 0 27px;min-inline-size:0}
+.rv-row legend,.rv-row>label{display:block;padding:0;margin:0 0 11px;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.4}
+.rv-row b{font-size:14px;letter-spacing:0;margin-right:10px;color:var(--or);font-variant-numeric:tabular-nums}
+.rv small{font-size:13px;font-weight:500;color:var(--dim);white-space:nowrap;margin-left:3px}
+.rv-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.rv-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rv-options label{display:flex;position:relative;cursor:pointer}
+.rv-options input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.rv-options span{width:100%;display:grid;place-items:center;text-align:center;min-height:49px;background:var(--wall2);border:1px solid #413c36;border-radius:11px;padding:8px 4px;color:#dfd8cf;line-height:1.3;font-size:15px;font-weight:600}
+.rv-options input:focus-visible+span{outline:2px solid var(--or2);outline-offset:3px}
+.rv-options input:checked+span{color:#261200;border-color:var(--or);background:var(--or);font-weight:800}
+@media(hover:hover){.rv-options label:hover span{border-color:var(--or)}}
+.rv-row textarea{display:block;resize:vertical;width:100%;border-radius:12px;background:var(--wall2);border:1px solid #413c36;padding:12px 15px;line-height:1.55;font-size:16px}
+.rv-row textarea::placeholder{color:#a79f95}
+.rv-ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);margin-top:6px}
+.rv-ends output{font-variant-numeric:tabular-nums}
+.rv-consent{display:flex;cursor:pointer;align-items:flex-start;gap:10px;font-size:14px;margin:-14px 0 30px;line-height:1.55}
+.rv-consent input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--or)}
+.rv-error{color:#ff9f94;font-size:14px}
+.rv-error:empty{display:none}
+.rv-actions{display:flex;gap:10px;margin-top:24px}
+.rv-actions .pri{flex:1}
+.rv-done{padding:36px 0}
+.rv-done p{margin-top:16px}
+.rv input,.rv textarea,.rv button{scroll-margin-top:85px}
+@media(min-width:900px){
+  .rv{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,6vw,100px);align-items:start}
+  .rv-intro{position:sticky;top:106px;display:block}
+  .rv-intro p{font-size:17px}
+  .rv-intro img{width:min(75%,255px);margin-top:38px}
+  .rv-row legend,.rv-row>label{font-size:19px}
+}
+@media(max-width:600px){
+  .rv-intro p{font-size:14px}
+  .rv-options{gap:5px}
+  .rv-options span{min-height:53px;font-size:13px;padding:6px 3px}
+  .rv-acts{grid-template-columns:1fr 1fr}
+  .rv-acts span{min-height:45px;font-size:14px}
+  .rv-row legend,.rv-row>label{font-size:16px}
+}
+@media(max-width:360px){.rv-intro img{display:none}.rv-options span{font-size:12px;padding-inline:1px}}
 </style>
 </head>
 <body>
@@ -719,13 +767,14 @@ nav .nlo[hidden]{display:none}
 <div class="story" id="story"></div>
 
 <div class="toast" id="toast"></div>
-<script src="config.js?v=71966b0"></script>
-<script src="js/core.js?v=71966b0"></script>
-<script src="js/home.js?v=71966b0"></script>
-<script src="js/write.js?v=71966b0"></script>
-<script src="js/inbox.js?v=71966b0"></script>
-<script src="js/story.js?v=71966b0"></script>
-<script src="js/recap.js?v=71966b0"></script>
-<script src="js/main.js?v=71966b0"></script>
+<script src="config.js?v=76e7f8c"></script>
+<script src="js/core.js?v=76e7f8c"></script>
+<script src="js/home.js?v=76e7f8c"></script>
+<script src="js/write.js?v=76e7f8c"></script>
+<script src="js/inbox.js?v=76e7f8c"></script>
+<script src="js/story.js?v=76e7f8c"></script>
+<script src="js/recap.js?v=76e7f8c"></script>
+<script src="js/review.js?v=76e7f8c"></script>
+<script src="js/main.js?v=76e7f8c"></script>
 </body>
 </html>

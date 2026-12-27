@@ -1,12 +1,12 @@
 // 라우터와 부팅. 화면은 #home #write #inbox #recap
 (() => {
   const { $, S } = App;
-  const NEED_LOGIN = ["write", "inbox", "mine"];
+  const NEED_LOGIN = ["write", "inbox", "mine", "review"];
 
   App.render = () => {
     const v = location.hash.replace("#", "") || "home";
-    // 쓰기·나만의 리캡은 홈에서 들어가는 화면이라 HOME 에 불을 켬
-    const tab = v === "write" || v === "mine" ? "home" : v;
+    // 쓰기·나만의 리캡·활동 후기는 홈에서 들어가는 화면이라 HOME 에 불을 켬
+    const tab = v === "write" || v === "mine" || v === "review" ? "home" : v;
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === tab));
     const lo = document.getElementById("logout"); if (lo) lo.hidden = !S.code; // 로그인했을 때만 로그아웃 버튼
     const view = App.views[v] ? v : "home";
