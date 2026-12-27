@@ -87,9 +87,9 @@
         : `<div class="gate ok"><p class="g-t">✅ 필수 ${need}통 완료! 12월 28일 20:00에 함께 열어요.</p></div>`;
       return `<section class="sealed"><div class="env">${envelope(n, false)}</div><div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
-        <p class="lead">${data.needWrite ? "모두의 편지가 열렸어요. 내가 써야 할 편지를 마저 쓰면 내 편지함도 열려요." : "한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요."}</p>${gate}${peek}</div></section>`;
+        <p class="lead">${data.needWrite ? "모두의 편지가 열렸어요. 내가 써야 할 편지를 마저 쓰면 내 편지함도 열려요." : "한 해를 함께한 마음들이 이곳에 고이 봉해져 있어요.<br>우리의 마지막 날, 다 같이 모인 자리에서 열어 볼게요."}</p>${gate}${peek}${App.reviewLink}</div></section>`;
     }
-    if (!data.messages.length) return `<h2>${esc(data.name)}님에게 온 편지</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>`;
+    if (!data.messages.length) return `<h2>${esc(data.name)}님에게 온 편지</h2><p class="lead">아직 도착한 롤링페이퍼가 없어요.</p>${App.reviewLink}`;
     if (!seen) return `<section class="unseal"><div class="env">${envelope(n, true)}</div>
         <h2>${esc(data.name)}님에게<br>🧡 ${n}개가 도착했어요</h2>
         <p class="lead" id="tap">봉투를 눌러 열어 보세요</p>${peek}</section>`;
@@ -98,7 +98,8 @@
         <p class="lead" style="margin:0">${n}명이 남긴 1년치 마음이에요. 쪽지를 누르면 크게 읽을 수 있어요.</p></div>
         ${peek ? `<div class="mini">${peek}</div>` : ""}</div>
       <div class="wall">${data.messages.map((m, i) =>
-        `<button class="note p-${esc(m.paper)}" data-read="${i}" style="transform:rotate(${tilt[i % 6]}deg)">${photo(m, "sm")}${esc(m.body)}<span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></button>`).join("")}</div>`;
+        `<button class="note p-${esc(m.paper)}" data-read="${i}" style="transform:rotate(${tilt[i % 6]}deg)">${photo(m, "sm")}${esc(m.body)}<span class="who">${who(m)}</span><span class="st">${esc(m.sticker)}</span></button>`).join("")}</div>
+      ${App.reviewLink}`;
   };
 
   /* ---------- 한 장씩 읽기 ---------- */

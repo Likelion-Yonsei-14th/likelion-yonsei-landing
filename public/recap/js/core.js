@@ -238,6 +238,12 @@ window.App = (() => {
         if (left.length) return { locked: true, needWrite: true, left, name: "우태호", count: d.inbox.length, revealAt: this.reveal.toISOString() };
         return { locked: false, name: "우태호", count: d.inbox.length, messages: d.inbox };
       }
+      if (action === "myreview") return { review: this.reviews?.get(p.code) || null };
+      if (action === "savereview") {
+        this.reviews = this.reviews || new Map();
+        this.reviews.set(p.code, p.review);
+        return { ok: true };
+      }
       if (action === "mystory") return { story: d.story ? { name: "우태호", part: "백엔드", ...d.story } : null };
       if (action === "savestory") { d.story = { meta: p.meta, img: p.img }; return { ok: true }; }
       if (action === "delstory") { d.story = null; return { ok: true }; }
